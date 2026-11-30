@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react'; import AdminShell from '@/components/AdminShell'; import { useStore } from '@/context/StoreContext'; import { Product, Colour, SizeOption, formatPKR, toSizeOptions } from '@/data/products'; import Spinner from '@/components/Spinner';
+import { useMemo, useState } from 'react'; import AdminShell from '@/components/AdminShell';
+import Pagination from '@/components/Pagination'; import Autocomplete, { type Suggestion } from '@/components/Autocomplete'; import { useStore } from '@/context/StoreContext'; import { Product, Colour, SizeOption, formatPKR, toSizeOptions } from '@/data/products'; import Spinner from '@/components/Spinner';
 // All product fields are editable here and saved to Firestore — colours,
 // sizes (with a price + stock per size), fabric, length, width, season and
 // features. Rating/reviews are NOT editable: they come only from real reviews.
@@ -10,7 +11,10 @@ export default function AdminProducts(){
   const { products, saveProduct, deleteProduct } = useStore();
   const [uploading, setUploading] = useState(false); const [uploadErr, setUploadErr] = useState('');
   const [form,setForm]=useState<Product|null>(null); const [search,setSearch]=useState(''); const [saving,setSaving]=useState(false);
-  const list = products.filter(p=>p.name.toLowerCase().includes(search.toLowerCase()));
+  const [catF,setCatF]=useState('All'); const [stockF,setStockF]=useState('All'); const [page,setPage]=useState(1); const [showSug,setShowSug]=useState(false);
+  const list = useMemo(()=>products.filter(p=>(search===''||p.name.toLowerCase().includes(search.toLowerCase()))&&(catF==='All'||p.category===catF)&&(stockF==='All'||(stockF==='In Stock'&&p.stock>5)||(stockF==='Low Stock'&&p.stock>0&&p.stock<=5)||(stockF==='Out of Stock'&&p.stock<=0))),[products,search,catF,stockF]);
+  const sug: Suggestion[] = search.trim().length < 2 ? [] : products.filter(p=>p.name.toLowerCase().includes(search.toLowerCase())).slice(0,6).map(p=>({ key:p.slug, label:p.name, sub:`${formatPKR(p.price)} — ${p.category}`, image:p.images[0] }));
+  const PAGE_SIZE = 10; const pageList = list.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
   const openForm = (p: Product) => setForm({ ...p, sizes: toOptions(p), colours: [...p.colours] });
   const save = async () => { if(!form) return;
     if(!form.name || !form.price){ alert('Name and price are required.'); return; }
@@ -34,12 +38,13 @@ export default function AdminProducts(){
   const setSizes = (next: SizeOption[]) => setForm(f => f ? { ...f, sizes: next } : f);
   const setColours = (next: Colour[]) => setForm(f => f ? { ...f, colours: next } : f);
   return (<AdminShell title="Products">
-    <div className="flex flex-wrap gap-3 mb-4"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products..." className="border px-3 py-2 text-sm flex-1 min-w-[200px] bg-white" /><button onClick={()=>setForm({...EMPTY, sizes:[...EMPTY.sizes]})} className="bg-brand text-white px-5 py-2 text-sm font-semibold">+ Add Product</button></div>
+    <div className="flex flex-wrap gap-3 mb-4"><div className="relative flex-1 min-w-[200px]"><input value={search} onChange={e=>{setSearch(e.target.value); setShowSug(true); setPage(1);}} onFocus={()=>setShowSug(true)} onBlur={()=>setTimeout(()=>setShowSug(false),150)} placeholder="Search products..." autoComplete="off" className="border px-3 py-2 text-sm w-full bg-white" /><Autocomplete suggestions={sug} visible={showSug} onSelect={(s)=>{ const found = products.find(p=>p.slug===s.key); setSearch(''); setShowSug(false); if(found) openForm(found); }} /></div><select value={catF} onChange={e=>{setCatF(e.target.value); setPage(1);}} className="border px-3 py-2 text-sm bg-white"><option value="All">All Categories</option><option value="men">Men</option><option value="women">Women</option><option value="kids">Kids</option></select><select value={stockF} onChange={e=>{setStockF(e.target.value); setPage(1);}} className="border px-3 py-2 text-sm bg-white"><option value="All">All Stock</option><option value="In Stock">In Stock</option><option value="Low Stock">Low Stock (≤5)</option><option value="Out of Stock">Out of Stock</option></select><button onClick={()=>setForm({...EMPTY, sizes:[...EMPTY.sizes]})} className="bg-brand text-white px-5 py-2 text-sm font-semibold">+ Add Product</button></div>
+    {!form && <p className="text-sm text-gray-500 mb-3">{list.length} product(s)</p>}
     {form && <div className="bg-white border p-5 mb-5 grid md:grid-cols-2 gap-3 text-sm">
       <h2 className="font-semibold md:col-span-2">{form.id?'Edit Product':'Add Product'}</h2>
       <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Product Name *" className="border px-3 py-2" />
       <input value={form.price} onChange={e=>setForm({...form,price:+e.target.value||0})} type="number" placeholder="Base Price (PKR) * — also the first size's price" className="border px-3 py-2" />
-      <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} className="border px-3 py-2"><option value="men">Men</option><option value="women">Women</option><option value="kids">Kids</option><option value="fragrances">Fragrances</option><option value="accessories">Accessories</option></select>
+      <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} className="border px-3 py-2"><option value="men">Men</option><option value="women">Women</option><option value="kids">Kids</option></select>
       <input value={form.subCategory} onChange={e=>setForm({...form,subCategory:e.target.value})} placeholder="Type (e.g. Kurtas, Unstitched)" className="border px-3 py-2" />
       <input value={form.fabric} onChange={e=>setForm({...form,fabric:e.target.value})} placeholder="Fabric" className="border px-3 py-2" />
       <input value={form.stock} onChange={e=>setForm({...form,stock:+e.target.value||0})} type="number" placeholder="Total Stock" className="border px-3 py-2" />
@@ -72,7 +77,8 @@ export default function AdminProducts(){
       <div className="md:col-span-2 flex gap-3"><button disabled={saving} onClick={save} className="bg-brand text-white px-6 py-2.5 font-semibold disabled:opacity-60 flex items-center gap-2">{saving ? <><Spinner /> Saving…</> : 'Save Product'}</button><button onClick={()=>setForm(null)} className="border px-5 py-2.5">Cancel</button></div>
     </div>}
     {!form && <div className="bg-white border overflow-x-auto"><table className="w-full text-sm min-w-[700px]"><thead><tr className="bg-stone-100 text-left"><th className="p-3">Product</th><th className="p-3">Category</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3">Rating</th><th className="p-3">Actions</th></tr></thead>
-    <tbody>{list.map(p=>(<tr key={p.id} className="border-t"><td className="p-3 font-medium">{p.name}<br/><span className="text-xs text-gray-400">{p.slug}</span></td><td className="p-3 capitalize">{p.category} / {p.subCategory}</td><td className="p-3">{formatPKR(p.price)}</td><td className="p-3">{p.stock}</td><td className="p-3">{p.reviews > 0 ? `${p.rating} (${p.reviews})` : 'No reviews'}</td><td className="p-3 space-x-2"><button onClick={()=>openForm(p)} className="underline">Edit</button><button onClick={()=>{if(confirm('Delete '+p.name+'?')) void deleteProduct(p.slug).catch(e=>alert('Could not delete from Firestore: ' + (e instanceof Error ? e.message : e)));}} className="text-red-600 underline">Delete</button></td></tr>))}</tbody></table>
+    <tbody>{pageList.map(p=>(<tr key={p.id} className="border-t"><td className="p-3 font-medium">{p.name}<br/><span className="text-xs text-gray-400">{p.slug}</span></td><td className="p-3 capitalize">{p.category} / {p.subCategory}</td><td className="p-3">{formatPKR(p.price)}</td><td className="p-3">{p.stock}</td><td className="p-3">{p.reviews > 0 ? `${p.rating} (${p.reviews})` : 'No reviews'}</td><td className="p-3 space-x-2"><button onClick={()=>openForm(p)} className="underline">Edit</button><button onClick={()=>{if(confirm('Delete '+p.name+'?')) void deleteProduct(p.slug).catch(e=>alert('Could not delete from Firestore: ' + (e instanceof Error ? e.message : e)));}} className="text-red-600 underline">Delete</button></td></tr>))}</tbody></table>
     {list.length===0 && <p className="p-5 text-gray-500">No products found.</p>}</div>}
+    {!form && <Pagination total={list.length} pageSize={PAGE_SIZE} page={page} onPage={setPage} />}
   </AdminShell>);
 }
