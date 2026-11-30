@@ -1,0 +1,21 @@
+
+'use client';
+import Link from 'next/link'; import { useRouter, usePathname } from 'next/navigation'; import { useEffect, useState } from 'react'; import { useStore } from '@/context/StoreContext';
+const LINKS = [['Dashboard','/admin'],['Products','/admin/products'],['Orders','/admin/orders'],['Categories','/admin/categories'],['Banners','/admin/banners'],['Customers','/admin/customers'],['Settings','/admin/settings']];
+export default function AdminShell({ children, title }: { children: React.ReactNode; title: string }) {
+  const router = useRouter(); const path = usePathname(); const { logoutAdmin } = useStore(); const [ok,setOk]=useState(false);
+  useEffect(()=>{ if(localStorage.getItem('js_admin')==='1') setOk(true); else router.push('/admin/login'); },[router]);
+  if(!ok) return <div className="p-10 text-center">Checking admin login...</div>;
+  return (<div className="min-h-screen bg-stone-100 flex">
+    <aside className="w-56 bg-black text-white p-4 hidden md:block shrink-0">
+      <Link href="/" className="font-serif text-2xl">J<span className="text-gold">-</span>Style <span className="text-xs text-gray-400">ADMIN</span></Link>
+      <nav className="mt-8 space-y-1 text-sm">{LINKS.map(([l,h])=>(<Link key={h} href={h} className={`block px-3 py-2.5 rounded ${path===h?'bg-gold text-white':'hover:bg-gray-800'}`}>{l}</Link>))}</nav>
+      <button onClick={()=>{logoutAdmin(); router.push('/admin/login');}} className="mt-8 text-sm text-gray-300 underline">Logout</button>
+      <Link href="/" className="block mt-2 text-sm text-gray-300 underline">← View Store</Link>
+    </aside>
+    <div className="flex-1 p-4 md:p-8 overflow-x-auto">
+      <div className="md:hidden flex gap-2 flex-wrap mb-4">{LINKS.map(([l,h])=>(<Link key={h} href={h} className="border bg-white px-3 py-1.5 text-xs">{l}</Link>))}</div>
+      <h1 className="font-serif text-2xl md:text-3xl mb-6">{title}</h1>{children}
+    </div>
+  </div>);
+}

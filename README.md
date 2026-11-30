@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# J-Style — Demo Fashion Store (Next.js)
 
-## Getting Started
+A demo eastern-wear fashion store inspired by the **layout** of junaidjamshed.com — same *type* of menus, sections, product pages, cart and checkout. **Not affiliated with Junaid Jamshed.** No copied logo, trademark, photos or product text. Brand is the placeholder **"J-Style"**, all products are generic sample content, images are Unsplash.
 
-First, run the development server:
+## Tech
+- Next.js 14 (App Router) + TypeScript + Tailwind CSS
+- All data **hardcoded** in `src/data/products.ts` (no Firebase yet)
+- Cart / wishlist / orders / admin edits persist in **localStorage**
 
+## Run
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# open http://localhost:3000
+npm run build   # production build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Admin
+- URL: `/admin` → login page
+- Email: `admin@store.com`
+- Password: `admin123`
+- Dashboard: revenue / orders / products / customers, low stock
+- Products: add / edit / delete (saved to localStorage)
+- Orders: change status Pending → Confirmed → Shipped → Delivered / Cancelled
+- Categories, Banners, Customers, Settings (store name, phone, WhatsApp, delivery fee, free-shipping threshold)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Store routes
+- `/` homepage (hero, Shop By Category, Trending, New In, Unstitched, Kurtas, Accessories, Store Locator)
+- `/collections/[slug]` — new-in, men, women, kids, fragrances, accessories, sale (filters + sort)
+- `/shop/[category]` — same listing by category
+- `/products/[slug]` — gallery, size/colour, qty, fabric details, delivery/returns, related products
+- `/search?q=`, `/cart`, `/checkout` (3 steps: shipping → payment → review), `/order-success`
+- `/wishlist`, `/account` (demo login + order history)
+- `/pages/about`, `/pages/shipping`, `/pages/returns`, `/pages/faqs`, `/pages/contact`, `/pages/store-locator`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Payments (demo)
+COD, JazzCash / Easypaisa manual (Transaction ID), Bank Transfer, Card via gateway placeholder. No real payment is processed.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Products
+30 sample products, PKR 1,950–21,990, across Men / Women / Kids, Unstitched 2Pc/3Pc, Ready to Wear, Co-Ords, Kurtas, Formals, Fragrances, Bags, Jewelry, Accessories.
