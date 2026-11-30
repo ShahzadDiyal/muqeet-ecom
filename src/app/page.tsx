@@ -13,7 +13,7 @@ export default function Home(){
   const newIn = PRODUCTS.filter(p=>p.section==='new');
   const unstitched = PRODUCTS.filter(p=>p.subCategory==='Unstitched');
   const accessories = PRODUCTS.filter(p=>p.category==='accessories');
-  const kurtas = PRODUCTS.filter(p=>p.subCategory==='Kurtas');
+  const kurtas = PRODUCTS.filter(p=>p.category==='men' && p.subCategory==='Unstitched');
   return (<main>
     {/* Hero */}
     {dataLoading ? <HeroSkeleton /> : <section className="relative h-[360px] sm:h-[420px] md:h-[540px]">
@@ -40,7 +40,7 @@ export default function Home(){
     </section>
     {/* Promo banners */}
     <section className="max-w-7xl mx-auto px-4 pb-12 grid md:grid-cols-3 gap-4">
-      {[{t:'Kurtas',s:'From Rs. 2,990',img:IMG.kurta1,href:'/collections/men?sub=Kurtas'},{t:'Fragrances',s:'Oud, Citrus & Musk',img:IMG.perfume1,href:'/collections/fragrances'},{t:'Bags & Jewelry',s:'New accessories',img:IMG.bag1,href:'/collections/accessories'}].map(b=>(
+      {[{t:"Men's Unstitched",s:'From Rs. 1,990',img:IMG.kurta1,href:'/collections/men?sub=Unstitched'},{t:'Fragrances',s:'Oud, Citrus & Musk',img:IMG.perfume1,href:'/collections/fragrances'},{t:'Bags & Jewelry',s:'New accessories',img:IMG.bag1,href:'/collections/accessories'}].map(b=>(
         <Link key={b.t} href={b.href} className="relative h-56 overflow-hidden group block"><Image src={b.img} alt={b.t} fill className="object-cover group-hover:scale-105 transition" sizes="33vw" /><div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white"><span className="font-serif text-2xl">{b.t}</span><span className="text-sm text-gray-200">{b.s}</span><span className="mt-2 bg-white text-black text-xs px-4 py-2 font-semibold">Shop Now</span></div></Link>))}
     </section>
     {/* New In */}
@@ -55,7 +55,7 @@ export default function Home(){
     </section>
     {/* Trending fits / kurtas + accessories */}
     <section className="max-w-7xl mx-auto px-4 pb-12 grid md:grid-cols-2 gap-8">
-      <div><h2 className="font-serif text-2xl mb-4">Trending Fits — Kurtas</h2>{dataLoading ? <ProductGridSkeleton count={4} /> : <div className="grid grid-cols-2 gap-2 sm:gap-4">{kurtas.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div>}</div>
+      <div><h2 className="font-serif text-2xl mb-4">Trending Fits — Men&apos;s Unstitched</h2>{dataLoading ? <ProductGridSkeleton count={4} /> : <div className="grid grid-cols-2 gap-2 sm:gap-4">{kurtas.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div>}</div>
       <div><h2 className="font-serif text-2xl mb-4">Accessories &amp; Bags</h2>{dataLoading ? <ProductGridSkeleton count={4} /> : <div className="grid grid-cols-2 gap-2 sm:gap-4">{accessories.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div>}</div>
     </section>
     {/* Store locator */}

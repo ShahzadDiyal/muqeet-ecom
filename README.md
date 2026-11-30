@@ -21,7 +21,7 @@ A eastern-wear fashion store inspired by the **layout** of junaidjamshed.com —
 | `pages` | page `slug` | title, body (about, shipping, returns, faqs, contact, store-locator) |
 | `users` | Auth `uid` | name, email, role (`admin` \| `customer`), createdAt |
 
-**Fallback:** `src/data/products.ts` (30 hardcoded products) is used ONLY when Firestore is empty or unreachable — e.g. before seeding, or if rules deny reads. Once seeded, Firestore is the source of truth.
+**Fallback:** `src/data/products.ts` (65 real-market products) is used ONLY when Firestore is empty or unreachable — e.g. before seeding, or if rules deny reads. Once seeded, Firestore is the source of truth.
 
 ## Setup
 ```bash
@@ -93,7 +93,7 @@ then re-run the seed and switch back to the production rules above.
 ```bash
 node scripts/seed-firestore.mjs
 ```
-Seeds 30 products, 7 categories, 2 banners, settings and 6 info pages from `src/data/products.ts`, then reads back and prints the product count + first 3 docs. Re-run any time to reset the sample data. If it fails with `permission-denied`, set the temporary rules in step 2 and re-run.
+Seeds 65 products (13 each: Men / Women / Kids unstitched, Fragrances, Accessories), 7 categories, 2 banners, settings and 6 info pages from `src/data/products.ts`, then reads back and prints the product count + first 3 docs. Product images are hosted on Cloudinary (`muqeet-ecom/products`, one upload per product slug). To remove products that are no longer in the catalog, run `node scripts/cleanup-old-products.mjs` (needs SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD in .env.local). Re-run any time to reset the sample data. If it fails with `permission-denied`, set the temporary rules in step 2 and re-run.
 **Seed overrides (2026-11-30):** every product is seeded with `rating: 0`, `reviews: 0` and sizes as `{label, price, stock}` objects at the product's base price — the sample 4.5–4.9 / 34–231 counts were fake and are never seeded. Real ratings come only from the `reviews` collection (see `addReview()` in `src/lib/firestore.ts`). Settings are seeded with empty `instagram` / `facebook` / `tiktok` / `youtube` URLs; the footer hides any social icon whose URL is empty.
 
 ### 4. Cloudinary (image uploads) — keys still needed
@@ -127,7 +127,7 @@ Admin → Products → "Upload image to Cloudinary" posts to `POST /api/upload`.
 COD, JazzCash / Easypaisa manual (Transaction ID), Bank Transfer, Card via gateway placeholder. No real payment is processed.
 
 ## Products
-30 sample products, PKR 1,950–21,990, across Men / Women / Kids, Unstitched 2Pc/3Pc, Ready to Wear, Co-Ords, Kurtas, Formals, Fragrances, Bags, Jewelry, Accessories.
+65 products at researched Pakistani market prices — Men unstitched Rs. 1,990–3,990, Women unstitched 2Pc/3Pc Rs. 1,990–9,990, Kids unstitched Rs. 1,690–2,790, Fragrances Rs. 2,799–6,990, Accessories Rs. 1,490–8,990 — with real images on Cloudinary.
 
 ## Caching (to reduce Firestore reads)
 `src/lib/cache.ts` — in-memory + localStorage cache, used by `src/lib/firestore.ts`:
