@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link'; import { useRouter, usePathname } from 'next/navigation'; import { useEffect, useState } from 'react'; import { useStore } from '@/context/StoreContext';
+import Link from 'next/link'; import { useRouter, usePathname } from 'next/navigation'; import { useEffect, useState } from 'react'; import { ArrowLeft } from 'lucide-react'; import { useStore } from '@/context/StoreContext';
 const LINKS = [['Dashboard','/admin'],['Products','/admin/products'],['Orders','/admin/orders'],['Categories','/admin/categories'],['Banners','/admin/banners'],['Customers','/admin/customers'],['Users','/admin/users'],['Settings','/admin/settings']];
 // Admin protection: only role 'admin' may use /admin/*.
 // - Guests are redirected to /admin/login.
@@ -25,7 +25,7 @@ export default function AdminShell({ children, title }: { children: React.ReactN
       </div>
       <nav className="mt-6 space-y-1 text-sm">{LINKS.map(([l,h])=>(<Link key={h} href={h} className={`block px-3 py-2.5 rounded ${path===h?'bg-gold text-white':'hover:bg-gray-800'}`}>{l}</Link>))}</nav>
       <button onClick={()=>{logoutAdmin(); router.push('/admin/login');}} className="mt-8 text-sm text-gray-300 underline">Logout</button>
-      <Link href="/" className="block mt-2 text-sm text-gray-300 underline">← View Store</Link>
+      <Link href="/" className="mt-2 text-sm text-gray-300 underline flex items-center gap-1"><ArrowLeft className="h-4 w-4" /> View Store</Link>
     </aside>
     <div className="flex-1 p-4 md:p-8 overflow-x-auto">
       <div className="md:hidden flex gap-2 flex-wrap mb-4">{LINKS.map(([l,h])=>(<Link key={h} href={h} className="border bg-white px-3 py-1.5 text-xs">{l}</Link>))}</div>

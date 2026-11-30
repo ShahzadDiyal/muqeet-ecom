@@ -1,4 +1,5 @@
 'use client';
+import { ArrowRight } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react'; import { useSearchParams } from 'next/navigation'; import Link from 'next/link';
 import { useStore } from '@/context/StoreContext'; import { formatPKR } from '@/data/products';
 
@@ -55,7 +56,7 @@ function AccountInner() {
 
     {isAdmin && <div className="border border-gold bg-beige p-5 mt-6 flex flex-wrap justify-between gap-3 items-center">
       <div><h2 className="font-semibold">Admin Dashboard</h2><p className="text-sm text-gray-600">Manage products, orders, users and settings.</p></div>
-      <Link href="/admin" className="bg-black text-white px-5 py-2.5 text-sm font-semibold">Open Admin Dashboard →</Link>
+      <Link href="/admin" className="bg-black text-white px-5 py-2.5 text-sm font-semibold">Open Admin Dashboard <ArrowRight className="h-4 w-4 inline" /></Link>
     </div>}
 
     <h2 className="font-semibold mt-8 mb-3">Profile</h2>
@@ -65,7 +66,7 @@ function AccountInner() {
     {orders.length === 0 ? <p className="text-gray-500">You have no orders yet.</p> : <div className="space-y-3">{orders.map((o) => (<div key={o.id} className="border p-4 flex flex-wrap justify-between gap-2 text-sm"><span><b>{o.number}</b> — {new Date(o.date).toLocaleDateString()}</span><span>{o.items.length} item(s)</span><span className="font-semibold">{formatPKR(o.total)}</span><span className="bg-beige px-2 py-0.5">{o.status}</span><span>{o.payment}</span></div>))}</div>}
 
     <h2 className="font-semibold mt-8 mb-3">My Wishlist ({wishProducts.length})</h2>
-    {wishProducts.length === 0 ? <p className="text-gray-500">Your wishlist is empty. <Link href="/collections/new-in" className="underline">Browse new arrivals →</Link></p>
+    {wishProducts.length === 0 ? <p className="text-gray-500">Your wishlist is empty. <Link href="/collections/new-in" className="underline">Browse new arrivals <ArrowRight className="h-4 w-4 inline" /></Link></p>
       : <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{wishProducts.map((p) => (<Link key={p.slug} href={`/products/${p.slug}`} className="border p-3 text-sm"><b>{p.name}</b><br /><span className="text-gray-500">{formatPKR(p.price)}</span></Link>))}</div>}
 
     <h2 className="font-semibold mt-8 mb-3">My Addresses</h2>

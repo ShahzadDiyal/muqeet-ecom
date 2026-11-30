@@ -15,7 +15,7 @@ export default function Listing({ products, title, subtitle }: { products: Produ
     if(sort==='new') list=[...list].sort((a,b)=>(b.badge==='NEW IN'?1:0)-(a.badge==='NEW IN'?1:0));
     return list;
   },[products,cat,fabric,subF,maxPrice,sort]);
-  return (<div className="max-w-7xl mx-auto px-4 py-8">
+  return (<div className="max-w-7xl mx-auto px-3 sm:px-4 py-8">
     <h1 className="font-serif text-3xl">{title}</h1>{subtitle && <p className="text-gray-500 text-sm mt-1">{subtitle}</p>}
     <p className="text-sm text-gray-500 mt-2">{filtered.length} products</p>
     <div className="grid md:grid-cols-[220px_1fr] gap-6 mt-6">
@@ -28,7 +28,7 @@ export default function Listing({ products, title, subtitle }: { products: Produ
       </aside>
       <div>
         <div className="flex justify-end mb-4"><label className="text-sm mr-2">Sort:</label><select value={sort} onChange={e=>setSort(e.target.value)} className="border px-2 py-2 text-sm"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="new">Newest</option></select></div>
-        {filtered.length===0 ? <p className="text-gray-500 py-10 text-center">No products match these filters.</p> : <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">{filtered.map(p=><ProductCard key={p.id} p={p} />)}</div>}
+        {filtered.length===0 ? <p className="text-gray-500 py-10 text-center">No products match these filters.</p> : <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 md:gap-6">{filtered.map(p=><ProductCard key={p.id} p={p} />)}</div>}
       </div>
     </div>
   </div>);

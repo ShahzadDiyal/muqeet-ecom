@@ -1,6 +1,7 @@
 
 'use client';
 import { useParams, useRouter } from 'next/navigation'; import Image from 'next/image'; import { useState } from 'react';
+import { Star, Heart, Minus, Plus } from 'lucide-react';
 import { formatPKR } from '@/data/products'; import ProductCard from '@/components/ProductCard'; import { useStore } from '@/context/StoreContext';
 export default function ProductPage(){
   const { slug } = useParams() as { slug: string }; const router = useRouter();
@@ -14,18 +15,18 @@ export default function ProductPage(){
     <p className="text-xs text-gray-500 mb-4">Home / {p.category} / {p.subCategory} / {p.name}</p>
     <div className="grid md:grid-cols-2 gap-8">
       <div><div className="relative aspect-[3/4] bg-stone-100 overflow-hidden"><Image src={p.images[img]} alt={p.name} fill className="object-cover" priority /></div>
-        <div className="flex gap-2 mt-2">{p.images.map((im,i)=>(<button key={i} onClick={()=>setImg(i)} className={`relative w-20 h-24 border ${img===i?'border-gold':'border-gray-200'}`}><Image src={im} alt="" fill className="object-cover" /></button>))}</div></div>
+        <div className="flex gap-2 mt-2 overflow-x-auto">{p.images.map((im,i)=>(<button key={i} onClick={()=>setImg(i)} className={`relative w-20 h-24 border ${img===i?'border-gold':'border-gray-200'}`}><Image src={im} alt="" fill className="object-cover" /></button>))}</div></div>
       <div>
         <h1 className="font-serif text-2xl md:text-3xl">{p.name}</h1>
-        <p className="text-sm text-gray-500 mt-1">★ {p.rating} ({p.reviews} reviews) • {p.stock>0?`In Stock (${p.stock} left)`:'Out of Stock'}</p>
+        <p className="text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap"><Star className="h-4 w-4" fill="currentColor" /> {p.rating} ({p.reviews} reviews) • {p.stock>0?`In Stock (${p.stock} left)`:'Out of Stock'}</p>
         <p className="text-2xl font-bold mt-3">{formatPKR(p.price)} {p.compareAt && <span className="text-gray-400 line-through text-lg font-normal">{formatPKR(p.compareAt)}</span>} {p.compareAt && <span className="text-red-600 text-sm ml-2">Save {formatPKR(p.compareAt-p.price)}</span>}</p>
         <p className="text-xs text-gray-500 mt-1">Tax included. Shipping calculated at checkout.</p>
         <div className="mt-5"><p className="text-sm font-semibold mb-2">Colour: {selColour}</p><div className="flex gap-2">{p.colours.map(c=>(<button key={c.name} onClick={()=>setColour(c.name)} title={c.name} className={`w-8 h-8 rounded-full border-2 ${selColour===c.name?'border-black':'border-gray-300'}`} style={{background:c.hex}} />))}</div></div>
         <div className="mt-5"><p className="text-sm font-semibold mb-2">Size: {selSize}</p><div className="flex flex-wrap gap-2">{p.sizes.map(s=>(<button key={s} onClick={()=>setSize(s)} className={`border px-4 py-2 text-sm ${selSize===s?'bg-black text-white':'hover:border-black'}`}>{s}</button>))}</div></div>
-        <div className="flex items-center gap-3 mt-6">
-          <div className="flex border"><button onClick={()=>setQty(Math.max(1,qty-1))} className="px-3 py-2">−</button><span className="px-3 py-2">{qty}</span><button onClick={()=>setQty(qty+1)} className="px-3 py-2">+</button></div>
+        <div className="flex flex-wrap items-center gap-3 mt-6">
+          <div className="flex border"><button onClick={()=>setQty(Math.max(1,qty-1))} className="px-3 py-2 flex items-center" aria-label="Decrease quantity"><Minus className="h-4 w-4" /></button><span className="px-3 py-2">{qty}</span><button onClick={()=>setQty(qty+1)} className="px-3 py-2 flex items-center" aria-label="Increase quantity"><Plus className="h-4 w-4" /></button></div>
           <button onClick={()=>addToCart(p, selSize, selColour, qty)} className="flex-1 bg-black text-white py-3 font-semibold">Add to Cart</button>
-          <button onClick={()=>toggleWishlist(p.slug)} className="border px-4 py-3">{wishlist.includes(p.slug)?'♥':'♡'}</button>
+          <button onClick={()=>toggleWishlist(p.slug)} className="border px-4 py-3 flex items-center justify-center" aria-label="wishlist"><Heart className="h-5 w-5" fill={wishlist.includes(p.slug) ? 'currentColor' : 'none'} /></button>
         </div>
         <button onClick={()=>{addToCart(p, selSize, selColour, qty); setCartOpen(false); router.push('/checkout');}} className="w-full bg-gold text-white py-3 font-semibold mt-3">Buy Now</button>
         <div className="border-t mt-6">
