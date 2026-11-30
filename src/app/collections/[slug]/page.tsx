@@ -1,9 +1,9 @@
 
 'use client';
 import { useParams } from 'next/navigation'; import Listing from '@/components/Listing';
-import { CATEGORIES } from '@/data/products'; import { useStore } from '@/context/StoreContext';
+import { CATEGORIES as FALLBACK_CATS } from '@/data/products'; import { useStore } from '@/context/StoreContext';
 export default function CollectionPage(){
-  const { slug } = useParams() as { slug: string }; const { products } = useStore();
+  const { slug } = useParams() as { slug: string }; const { products, categories } = useStore(); const CATEGORIES = categories.length ? categories : FALLBACK_CATS;
   let list = products; let title = slug.replace(/-/g,' '); let subtitle = '';
   if(slug==='sale'){ list = products.filter(p=>p.compareAt); title='Sale'; subtitle='Up to 30% off — while stocks last'; }
   else if(slug==='new-in'){ list = products.filter(p=>p.section==='new'||p.badge==='NEW IN'); title='New In'; subtitle='Latest arrivals'; }
