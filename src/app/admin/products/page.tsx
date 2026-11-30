@@ -64,8 +64,8 @@ export default function AdminProducts(){
       </div>
       <div className="md:col-span-2 flex gap-3"><button disabled={saving} onClick={save} className="bg-gold text-white px-6 py-2.5 font-semibold disabled:opacity-60 flex items-center gap-2">{saving ? <><Spinner /> Saving…</> : 'Save Product'}</button><button onClick={()=>setForm(null)} className="border px-5 py-2.5">Cancel</button></div>
     </div>}
-    <div className="bg-white border overflow-x-auto"><table className="w-full text-sm min-w-[700px]"><thead><tr className="bg-stone-100 text-left"><th className="p-3">Product</th><th className="p-3">Category</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3">Rating</th><th className="p-3">Actions</th></tr></thead>
+    {!form && <div className="bg-white border overflow-x-auto"><table className="w-full text-sm min-w-[700px]"><thead><tr className="bg-stone-100 text-left"><th className="p-3">Product</th><th className="p-3">Category</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3">Rating</th><th className="p-3">Actions</th></tr></thead>
     <tbody>{list.map(p=>(<tr key={p.id} className="border-t"><td className="p-3 font-medium">{p.name}<br/><span className="text-xs text-gray-400">{p.slug}</span></td><td className="p-3 capitalize">{p.category} / {p.subCategory}</td><td className="p-3">{formatPKR(p.price)}</td><td className="p-3">{p.stock}</td><td className="p-3">{p.reviews > 0 ? `${p.rating} (${p.reviews})` : 'No reviews'}</td><td className="p-3 space-x-2"><button onClick={()=>openForm(p)} className="underline">Edit</button><button onClick={()=>{if(confirm('Delete '+p.name+'?')) void deleteProduct(p.slug).catch(e=>alert('Could not delete from Firestore: ' + (e instanceof Error ? e.message : e)));}} className="text-red-600 underline">Delete</button></td></tr>))}</tbody></table>
-    {list.length===0 && <p className="p-5 text-gray-500">No products found.</p>}</div>
+    {list.length===0 && <p className="p-5 text-gray-500">No products found.</p>}</div>}
   </AdminShell>);
 }
