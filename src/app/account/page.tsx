@@ -37,7 +37,7 @@ function AccountInner() {
       <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="Email" className="w-full border px-3 py-2.5 text-sm" required />
       <input value={pass} onChange={e => setPass(e.target.value)} type="password" placeholder="Password (min 6 characters)" className="w-full border px-3 py-2.5 text-sm" required minLength={6} />
       {err && <p className="text-red-600 text-sm">{err}</p>}
-      <button disabled={busy} className="w-full bg-black text-white py-3 font-semibold disabled:opacity-50 flex items-center justify-center gap-2">{busy ? <><Spinner /> Please wait…</> : mode === 'signup' ? 'Create Account' : 'Sign In'}</button>
+      <button disabled={busy} className="w-full bg-brand text-white py-3 font-semibold disabled:opacity-50 flex items-center justify-center gap-2">{busy ? <><Spinner /> Please wait…</> : mode === 'signup' ? 'Create Account' : 'Sign In'}</button>
       <p className="text-sm text-center">{mode === 'signup' ? 'Already have an account? ' : "Don't have an account? "}
         <button type="button" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')} className="underline font-semibold">{mode === 'signup' ? 'Sign In' : 'Sign Up'}</button></p>
       <p className="text-xs text-gray-500 text-center">New accounts are created with the <b>customer</b> role. Admin is assigned only by an existing admin.</p>
@@ -56,7 +56,7 @@ function AccountInner() {
 
     {isAdmin && <div className="border border-gold bg-beige p-5 mt-6 flex flex-wrap justify-between gap-3 items-center">
       <div><h2 className="font-semibold">Admin Dashboard</h2><p className="text-sm text-gray-600">Manage products, orders, users and settings.</p></div>
-      <Link href="/admin" className="bg-black text-white px-5 py-2.5 text-sm font-semibold">Open Admin Dashboard <ArrowRight className="h-4 w-4 inline" /></Link>
+      <Link href="/admin" className="bg-brand text-white px-5 py-2.5 text-sm font-semibold">Open Admin Dashboard <ArrowRight className="h-4 w-4 inline" /></Link>
     </div>}
 
     <h2 className="font-semibold mt-8 mb-3">Profile</h2>
@@ -75,7 +75,7 @@ function AccountInner() {
       <input value={newAddr.label} onChange={(e) => setNewAddr({ ...newAddr, label: e.target.value })} placeholder="Label (Home / Office)" className="border px-3 py-2 text-sm" />
       <input value={newAddr.address} onChange={(e) => setNewAddr({ ...newAddr, address: e.target.value })} placeholder="Full address" className="border px-3 py-2 text-sm flex-1" required />
       <input value={newAddr.city} onChange={(e) => setNewAddr({ ...newAddr, city: e.target.value })} placeholder="City" className="border px-3 py-2 text-sm" />
-      <button className="bg-black text-white px-4 py-2 text-sm">+ Add Address</button>
+      <button className="bg-brand text-white px-4 py-2 text-sm">+ Add Address</button>
     </form>
   </main>);
 }

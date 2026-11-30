@@ -16,6 +16,7 @@ const TTL: Record<string, number> = {
   users: 2 * 60 * 1000,
   pages: 10 * 60 * 1000,
   stores: 10 * 60 * 1000,
+  reviews: 2 * 60 * 1000,
 };
 
 type Entry<T> = { value: T; at: number };
@@ -25,8 +26,12 @@ function lsKey(key: string) {
   return `muqeet_cache_${key}`;
 }
 
+function ttlFor(key: string): number {
+  // Exact key, else the prefix before ':' (e.g. 'reviews:slug' -> 'reviews').
+  return TTL[key] ?? TTL[key.split(':')[0]] ?? 5 * 60 * 1000;
+}
 export function getCached<T>(key: string): { value: T; stale: boolean } | null {
-  const ttl = TTL[key] ?? 5 * 60 * 1000;
+  const ttl = ttlFor(key);
   const now = Date.now();
   const m = mem.get(key) as Entry<T> | undefined;
   if (m) return { value: m.value, stale: now - m.at > ttl };

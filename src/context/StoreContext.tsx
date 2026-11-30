@@ -8,7 +8,7 @@ import {
   saveCategory as saveCategoryDb, saveBanners as saveBannersDb,
   saveSettings as saveSettingsDb, createOrder as createOrderDb,
   updateOrderStatus as updateOrderStatusDb,
-  ensureUserDoc, getUserDoc,
+  ensureUserDoc, getUserDoc, decrementStock,
   type Banner, type CategoryDoc, type SettingsDoc, type StoreDoc, type UserRole,
 } from '@/lib/firestore';
 import { NAV, type Product } from '@/data/products';
@@ -22,7 +22,7 @@ export type Order = {
 export type Settings = SettingsDoc;
 export type { Banner, CategoryDoc };
 
-const DEFAULT_SETTINGS: Settings = { storeName: 'MuqeetEcom', phone: '042 111 000 111', whatsapp: '0300 1234567', email: 'hello@muqeetecom.pk', deliveryFee: 250, freeAbove: 5000 };
+const DEFAULT_SETTINGS: Settings = { storeName: 'MuqeetEcom', phone: '042 111 000 111', whatsapp: '0300 1234567', email: 'hello@muqeetecom.pk', deliveryFee: 250, freeAbove: 5000, instagram: '', facebook: '', tiktok: '', youtube: '' };
 // LIVE DB ONLY: shop content (products, categories, banners, settings,
 // stores, pages) comes ONLY from Firestore. src/data/products.ts is the
 // SEED SOURCE ONLY (scripts/seed-firestore.mjs reads it) — it is never
@@ -49,7 +49,7 @@ type Ctx = {
   signOutUser: () => Promise<void>;
   banners: Banner[]; setBanners: (b: Banner[]) => void;
   stores: StoreDoc[];
-  dataLoading: boolean; firebaseOn: boolean; refreshFromFirestore: () => Promise<void>;
+  dataLoading: boolean; firebaseOn: boolean; refreshFromFirestore: (force?: boolean) => Promise<void>;
 };
 const StoreCtx = createContext<Ctx | null>(null);
 function load<T>(k: string, fallback: T): T { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
@@ -156,6 +156,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const placeOrder = (o: Omit<Order, 'id' | 'number' | 'date' | 'status'>) => {
     const order: Order = { ...o, id: 'ord_' + Date.now(), number: 'JS-' + String(1000 + orders.length + 1), date: new Date().toISOString(), status: 'Pending' };
     setOrders((prev) => [order, ...prev]); clearCart();
+    // Live stock: decrement the ordered size's stock in Firestore + locally.
+    if (isFirebaseConfigured) {
+      for (const it of o.items) void decrementStock(it.product.slug, it.qty, it.size);
+      setProductsState((prev) => prev.map((p) => {
+        const qty = o.items.filter((it) => it.product.slug === p.slug).reduce((a, it) => a + it.qty, 0);
+        if (!qty) return p;
+        return { ...p, stock: Math.max(0, p.stock - qty) };
+      }));
+    }
     // Real Firestore order (fire-and-forget; localStorage keeps the order regardless).
     if (isFirebaseConfigured) {
       void createOrderDb({

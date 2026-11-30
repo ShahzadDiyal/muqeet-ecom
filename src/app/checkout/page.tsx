@@ -18,7 +18,7 @@ export default function Checkout(){
   const [pay,setPay]=useState('COD'); const [tid,setTid]=useState(''); const [placing,setPlacing]=useState(false);
   const shipping = cartTotal>=settings.freeAbove||cartTotal===0?0:settings.deliveryFee;
   const total = cartTotal+shipping;
-  if(cart.length===0) return <main className="max-w-3xl mx-auto px-4 py-20 text-center"><h1 className="font-serif text-3xl">Nothing to checkout</h1><Link href="/collections/new-in" className="inline-block mt-5 bg-black text-white px-6 py-3">Shop Now</Link></main>;
+  if(cart.length===0) return <main className="max-w-3xl mx-auto px-4 py-20 text-center"><h1 className="font-serif text-3xl">Nothing to checkout</h1><Link href="/collections/new-in" className="inline-block mt-5 bg-brand text-white px-6 py-3">Shop Now</Link></main>;
   const valid1 = f.name && f.phone.length>=10 && f.address && f.city;
   const submit = () => {
     if(pay!=='COD' && pay!=='Card' && !tid){ alert('Please enter your Transaction ID for '+pay); return; }
@@ -30,14 +30,14 @@ export default function Checkout(){
   return (<main className="max-w-7xl mx-auto px-4 py-8 grid md:grid-cols-[1fr_360px] gap-8">
     <div>
       <h1 className="font-serif text-3xl mb-2">Checkout</h1>
-      <div className="flex gap-2 text-xs mb-6">{[1,2,3].map(s=>(<span key={s} className={`px-3 py-1 border ${step===s?'bg-black text-white':'bg-white'}`}>{s}. {['Contact & Shipping','Payment','Review'][s-1]}</span>))}</div>
+      <div className="flex gap-2 text-xs mb-6">{[1,2,3].map(s=>(<span key={s} className={`px-3 py-1 border ${step===s?'bg-brand text-white':'bg-white'}`}>{s}. {['Contact & Shipping','Payment','Review'][s-1]}</span>))}</div>
       {step===1 && <div className="space-y-3 bg-white border p-5">
         <h2 className="font-semibold">Contact &amp; Shipping Address</h2>
         <input {...input('name')} placeholder="Full Name *" />
         <div className="grid sm:grid-cols-2 gap-3"><input {...input('email')} type="email" placeholder="Email" /><input {...input('phone')} placeholder="Phone (03XX-XXXXXXX) *" /></div>
         <input {...input('address')} placeholder="Full Address (House, Street, Area) *" />
         <div className="grid sm:grid-cols-2 gap-3"><select value={f.city} onChange={e=>setF({...f,city:e.target.value})} className="w-full border px-3 py-2.5 text-sm"><option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option><option>Other</option></select><input value={f.notes} onChange={e=>setF({...f,notes:e.target.value})} placeholder="Order notes (optional)" className="w-full border px-3 py-2.5 text-sm" /></div>
-        <button disabled={!valid1} onClick={()=>setStep(2)} className="bg-black text-white px-6 py-3 font-semibold disabled:opacity-40">Continue to Payment <ArrowRight className="h-4 w-4 inline" /></button>
+        <button disabled={!valid1} onClick={()=>setStep(2)} className="bg-brand text-white px-6 py-3 font-semibold disabled:opacity-40">Continue to Payment <ArrowRight className="h-4 w-4 inline" /></button>
       </div>}
       {step===2 && <div className="space-y-3 bg-white border p-5">
         <h2 className="font-semibold">Payment Method</h2>
@@ -45,7 +45,7 @@ export default function Checkout(){
         {(pay==='JazzCash'||pay==='Easypaisa') && <div className="bg-beige p-4 text-sm"><p>Send {formatPKR(total)} to <b>{pay} — {settings.whatsapp}</b> (Account: {settings.storeName}). Then enter the Transaction ID:</p><input value={tid} onChange={e=>setTid(e.target.value)} placeholder="Transaction ID (e.g. 1234567890)" className="w-full border px-3 py-2.5 text-sm mt-2 bg-white" /></div>}
         {pay==='Bank Transfer' && <div className="bg-beige p-4 text-sm"><p>Bank: Meezan Bank — Title: {settings.storeName} — IBAN: PK00MEZN0000000000000000. Send {formatPKR(total)}.</p><input value={tid} onChange={e=>setTid(e.target.value)} placeholder="Transaction ID / Reference" className="w-full border px-3 py-2.5 text-sm mt-2 bg-white" /></div>}
         {pay==='Card' && <p className="text-xs text-gray-500 bg-yellow-50 border border-yellow-200 p-3">Demo gateway placeholder — in production connect Safepay / JazzCash Gateway here. No card is charged in this demo.</p>}
-        <div className="flex flex-wrap gap-3"><button onClick={()=>setStep(1)} className="border px-5 py-3 flex items-center gap-1.5"><ArrowLeft className="h-4 w-4" /> Back</button><button onClick={()=>setStep(3)} className="bg-black text-white px-6 py-3 font-semibold">Review Order <ArrowRight className="h-4 w-4 inline" /></button></div>
+        <div className="flex flex-wrap gap-3"><button onClick={()=>setStep(1)} className="border px-5 py-3 flex items-center gap-1.5"><ArrowLeft className="h-4 w-4" /> Back</button><button onClick={()=>setStep(3)} className="bg-brand text-white px-6 py-3 font-semibold">Review Order <ArrowRight className="h-4 w-4 inline" /></button></div>
       </div>}
       {step===3 && <div className="space-y-3 bg-white border p-5">
         <h2 className="font-semibold">Review Your Order</h2>

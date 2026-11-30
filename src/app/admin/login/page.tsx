@@ -10,7 +10,7 @@ export default function AdminLogin(){
       <input value={email} onChange={e=>setEmail(e.target.value)} className="w-full border px-3 py-2.5 mt-6 text-sm" placeholder="Email" />
       <input value={pass} onChange={e=>setPass(e.target.value)} type="password" className="w-full border px-3 py-2.5 mt-3 text-sm" placeholder="Password" />
       {err && <p className="text-red-600 text-sm mt-2">{err}</p>}
-      <button disabled={busy} className="w-full bg-black text-white py-3 font-semibold mt-4 disabled:opacity-60 flex items-center justify-center gap-2">{busy ? <><Spinner /> Logging in…</> : 'Login'}</button>
+      <button disabled={busy} className="w-full bg-brand text-white py-3 font-semibold mt-4 disabled:opacity-60 flex items-center justify-center gap-2">{busy ? <><Spinner /> Logging in…</> : 'Login'}</button>
       <p className="text-xs text-gray-500 text-center mt-3">Demo: admin@store.com / admin123</p>
     </form></main>);
 }

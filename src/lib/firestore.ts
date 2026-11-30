@@ -8,7 +8,8 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { cachedFetch, invalidate } from './cache';
-import type { Product, Colour } from '@/data/products';
+import type { Product, Colour, SizeOption } from '@/data/products';
+import { toSizeOptions } from '@/data/products';
 
 export type Banner = { title: string; subtitle: string; image: string };
 export type CategoryDoc = { slug: string; name: string; image: string; desc: string };
@@ -16,6 +17,11 @@ export type StoreDoc = { city: string; name: string; address: string; phone: str
 export type SettingsDoc = {
   storeName: string; phone: string; whatsapp: string; email: string;
   deliveryFee: number; freeAbove: number;
+  instagram?: string; facebook?: string; tiktok?: string; youtube?: string;
+};
+export type Review = {
+  id?: string; productSlug: string; name: string; rating: number;
+  comment: string; createdAt: string;
 };
 export type OrderDoc = {
   id?: string; firestoreId?: string; number: string; date: string; customer: string;
@@ -36,12 +42,15 @@ export function normalizeProduct(id: string, d: DocumentData): Product {
     price: Number(d.price || 0),
     compareAt: d.compareAt ? Number(d.compareAt) : undefined,
     badge: d.badge ? String(d.badge) : undefined,
-    rating: Number(d.rating || 4.5),
+    rating: Number(d.rating || 0),
     reviews: Number(d.reviews || 0),
     colours: Array.isArray(d.colours) && d.colours.length
       ? d.colours.map((c: { name?: string; hex?: string }) => ({ name: String(c?.name || 'Black'), hex: String(c?.hex || '#111111') }))
       : [DEFAULT_COLOUR],
-    sizes: Array.isArray(d.sizes) && d.sizes.length ? d.sizes.map(String) : ['One Size'],
+    sizes: toSizeOptions(
+      Array.isArray(d.sizes) ? (d.sizes as (string | SizeOption)[]) : [],
+      Number(d.price || 0), Number(d.stock ?? 0),
+    ),
     fabric: String(d.fabric || 'Cotton'),
     length: String(d.length || '—'),
     width: String(d.width || '—'),
@@ -137,7 +146,9 @@ export async function getSettings(force = false): Promise<SettingsDoc | null> {
   return cachedFetch('settings', async () => {
     try {
       const snap = await getDoc(doc(d, 'settings', 'general'));
-      return snap.exists() ? (snap.data() as SettingsDoc) : null;
+      if (!snap.exists()) return null;
+      const s = snap.data() as SettingsDoc;
+      return { ...s, instagram: s.instagram || '', facebook: s.facebook || '', tiktok: s.tiktok || '', youtube: s.youtube || '' };
     } catch (e) { console.warn('[firestore] getSettings failed:', e); return null; }
   }, force);
 }
@@ -196,6 +207,63 @@ export async function getStores(force = false): Promise<StoreDoc[] | null> {
       return snap.docs.map((s) => s.data() as StoreDoc);
     } catch (e) { console.warn('[firestore] getStores failed:', e); return null; }
   }, force);
+}
+
+// ---- Reviews (real, per product) ----
+// The product's rating/reviews fields are DERIVED from these docs only.
+// No fake ratings: a product with no reviews has rating 0 and reviews 0.
+export async function getReviews(productSlug: string, force = false): Promise<Review[]> {
+  const d = guard(); if (!d) return [];
+  const list = await cachedFetch(`reviews:${productSlug}`, async () => {
+    try {
+      const snap = await getDocs(query(collection(d, 'reviews'), where('productSlug', '==', productSlug), orderBy('createdAt', 'desc'), limit(50)));
+      return snap.docs.map((s) => ({ id: s.id, ...(s.data() as Omit<Review, 'id'>) }));
+    } catch (e) { console.warn('[firestore] getReviews failed:', e); return []; }
+  }, force);
+  return list || [];
+}
+
+export async function addReview(r: Omit<Review, 'id' | 'createdAt'>): Promise<void> {
+  const d = guard(); if (!d) throw new Error('Firebase is not configured (.env.local missing).');
+  const rating = Math.min(5, Math.max(1, Math.round(r.rating || 5)));
+  const review: Omit<Review, 'id'> = { ...r, rating, name: r.name.trim() || 'Customer', comment: r.comment.trim(), createdAt: new Date().toISOString() };
+  await addDoc(collection(d, 'reviews'), review);
+  // Recompute the product's average rating + count from ALL its reviews.
+  const snap = await getDocs(query(collection(d, 'reviews'), where('productSlug', '==', r.productSlug)));
+  const ratings = snap.docs.map((s) => Number((s.data() as Review).rating || 0)).filter((n) => n > 0);
+  const avg = ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : 0;
+  await updateDoc(doc(d, 'products', r.productSlug), { rating: avg, reviews: ratings.length, updatedAt: new Date().toISOString() });
+  invalidate(`reviews:${r.productSlug}`);
+  invalidate('products');
+}
+
+// ---- Newsletter ----
+export async function subscribeNewsletter(email: string): Promise<void> {
+  const d = guard(); if (!d) throw new Error('Firebase is not configured (.env.local missing).');
+  const clean = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error('Please enter a valid email address.');
+  await addDoc(collection(d, 'newsletter'), { email: clean, createdAt: new Date().toISOString() });
+}
+
+// ---- Stock ----
+export async function decrementStock(slug: string, qty: number, sizeLabel?: string): Promise<void> {
+  const d = guard(); if (!d) return;
+  try {
+    const ref = doc(d, 'products', slug);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return;
+    const data = snap.data();
+    const updates: Record<string, unknown> = { stock: Math.max(0, Number(data.stock ?? 0) - qty), updatedAt: new Date().toISOString() };
+    if (sizeLabel && Array.isArray(data.sizes)) {
+      updates.sizes = data.sizes.map((s: string | SizeOption) => {
+        const label = typeof s === 'string' ? s : s.label;
+        if (label !== sizeLabel || typeof s === 'string') return s;
+        return { ...s, stock: Math.max(0, Number(s.stock ?? data.stock ?? 0) - qty) };
+      });
+    }
+    await updateDoc(ref, updates);
+    invalidate('products');
+  } catch (e) { console.warn('[firestore] decrementStock failed:', e); }
 }
 
 // ---- Users & roles ----

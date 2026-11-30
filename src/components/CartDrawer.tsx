@@ -30,7 +30,7 @@ export default function CartDrawer(){
           <div className="flex justify-between text-sm"><span>Subtotal</span><span className="font-semibold">{formatPKR(cartTotal)}</span></div>
           <div className="flex justify-between text-sm"><span>Shipping</span><span>{shipping===0?'FREE':formatPKR(shipping)}</span></div>
           <p className="text-xs text-gray-500">{cartTotal>=settings.freeAbove?'You have FREE shipping!':`Add ${formatPKR(settings.freeAbove-cartTotal)} more for FREE shipping.`}</p>
-          <Link href="/checkout" onClick={()=>setCartOpen(false)} className="block text-center bg-black text-white py-3 font-semibold">Checkout — {formatPKR(cartTotal+shipping)}</Link>
+          <Link href="/checkout" onClick={()=>setCartOpen(false)} className="block text-center bg-brand text-white py-3 font-semibold">Checkout — {formatPKR(cartTotal+shipping)}</Link>
           <Link href="/cart" onClick={()=>setCartOpen(false)} className="block text-center border py-2.5 text-sm">View Cart</Link>
         </div>}
       </div>

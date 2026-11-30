@@ -1,11 +1,32 @@
 
 export type Colour = { name: string; hex: string };
+// Per-size pricing: each size has its own price (and optional per-size stock).
+// Seed data uses plain strings; the seed script and normalizeProduct() convert
+// them to SizeOption objects at the product's base price — no invented prices.
+export type SizeOption = { label: string; price: number; stock?: number };
 export type Product = {
   id: string; slug: string; name: string; category: string; subCategory: string;
   price: number; compareAt?: number; badge?: string; rating: number; reviews: number;
-  colours: Colour[]; sizes: string[]; fabric: string; length: string; width: string; season: string;
+  colours: Colour[]; sizes: (string | SizeOption)[]; fabric: string; length: string; width: string; season: string;
   description: string; features: string[]; images: string[]; stock: number; section: string;
 };
+export function getSizeLabel(s: string | SizeOption): string { return typeof s === 'string' ? s : s.label; }
+export function getSizePrice(product: Product, label: string): number {
+  const found = (product.sizes || []).find((s) => getSizeLabel(s) === label);
+  if (found && typeof found !== 'string' && typeof found.price === 'number') return found.price;
+  return product.price;
+}
+export function getSizeStock(product: Product, label: string): number | undefined {
+  const found = (product.sizes || []).find((s) => getSizeLabel(s) === label);
+  if (found && typeof found !== 'string' && typeof found.stock === 'number') return found.stock;
+  return undefined;
+}
+export function toSizeOptions(sizes: (string | SizeOption)[], basePrice: number, baseStock: number): SizeOption[] {
+  if (!Array.isArray(sizes) || !sizes.length) return [{ label: 'One Size', price: basePrice, stock: baseStock }];
+  return sizes.map((s) => typeof s === 'string'
+    ? { label: s, price: basePrice, stock: baseStock }
+    : { label: s.label, price: typeof s.price === 'number' ? s.price : basePrice, stock: typeof s.stock === 'number' ? s.stock : baseStock });
+}
 const u = (id: string) => `https://images.unsplash.com/${id}?q=80&w=900&auto=format&fit=crop`;
 export const IMG = {
   kurta1: u('photo-1598033129183-c4f50c736f10'), kurta2: u('photo-1611312449408-fcece27cdbb7'),

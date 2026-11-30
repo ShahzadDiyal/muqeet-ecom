@@ -54,6 +54,9 @@ service cloud.firestore {
     match /settings/{id} { allow read: if true; allow write: if request.auth != null; }
     match /pages/{id} { allow read: if true; allow write: if request.auth != null; }
     match /stores/{id} { allow read: if true; allow write: if request.auth != null; }
+    match /reviews/{id} { allow read: if true; allow create: if true; allow update, delete: if isAdmin(); }
+    match /newsletter/{id} { allow create: if true; allow read, update, delete: if isAdmin(); }
+  match /messages/{id} { allow create: if true; allow read, update, delete: if isAdmin(); }
     match /orders/{id} { allow read: if request.auth != null; allow create: if true; allow update: if request.auth != null; }
     match /customers/{id} { allow read: if request.auth != null; allow write: if request.auth != null; }
     // Users & roles: a user reads/writes only their own doc; only admins
@@ -91,6 +94,7 @@ then re-run the seed and switch back to the production rules above.
 node scripts/seed-firestore.mjs
 ```
 Seeds 30 products, 7 categories, 2 banners, settings and 6 info pages from `src/data/products.ts`, then reads back and prints the product count + first 3 docs. Re-run any time to reset the sample data. If it fails with `permission-denied`, set the temporary rules in step 2 and re-run.
+**Seed overrides (2026-11-30):** every product is seeded with `rating: 0`, `reviews: 0` and sizes as `{label, price, stock}` objects at the product's base price — the sample 4.5–4.9 / 34–231 counts were fake and are never seeded. Real ratings come only from the `reviews` collection (see `addReview()` in `src/lib/firestore.ts`). Settings are seeded with empty `instagram` / `facebook` / `tiktok` / `youtube` URLs; the footer hides any social icon whose URL is empty.
 
 ### 4. Cloudinary (image uploads) — keys still needed
 In Cloudinary Console → Dashboard, copy **Cloud Name**, **API Key**, **API Secret** into `.env.local`:

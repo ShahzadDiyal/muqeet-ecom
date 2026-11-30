@@ -81,7 +81,7 @@ const BANNERS = [
   { title: 'Winter Collection 2026', subtitle: 'Warm fabrics, timeless cuts — up to 30% off', image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1600&auto=format&fit=crop', order: 1 },
   { title: 'New In — Kurtas & Co-Ords', subtitle: 'Fresh arrivals for men, women & kids', image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1600&auto=format&fit=crop', order: 2 },
 ];
-const SETTINGS = { storeName: 'MuqeetEcom', phone: '042 111 000 111', whatsapp: '0300 1234567', email: 'hello@muqeetecom.pk', deliveryFee: 250, freeAbove: 5000 };
+const SETTINGS = { storeName: 'MuqeetEcom', phone: '042 111 000 111', whatsapp: '0300 1234567', email: 'hello@muqeetecom.pk', deliveryFee: 250, freeAbove: 5000, instagram: '', facebook: '', tiktok: '', youtube: '' };
 const PAGES = {
   about: { title: 'About Us', body: 'MuqeetEcom is a demo fashion store inspired by Pakistani eastern-wear brands. We bring together unstitched fabrics, ready-to-wear kurtas, co-ords, formals, fragrances and accessories for men, women and kids — in one clean, easy-to-shop store.' },
   shipping: { title: 'Shipping Policy', body: 'Delivery across Pakistan in 3–5 working days. Orders are processed in 1–2 working days after confirmation. Free shipping on orders over Rs. 5,000, otherwise Rs. 250. Tracking details are shared once your order is dispatched.' },
@@ -129,7 +129,16 @@ And afterwards set production rules (see README).`);
 try {
   for (const p of PRODUCTS) {
     const { id, ...rest } = p;
-    await setDoc(doc(db, 'products', p.slug), { ...rest, id: p.id });
+    // Sizes as SizeOption objects, all at the product's base price — NO invented
+    // per-size price differences; the admin sets real per-size prices later.
+    // Rating/reviews are reset to 0: the sample 4.5-4.9 / 34-231 counts are fake
+    // and must never be seeded. Real ratings come only from the reviews collection.
+    const sizes = (Array.isArray(p.sizes) ? p.sizes : []).map((s) => ({
+      label: typeof s === 'string' ? s : s.label,
+      price: p.price,
+      stock: p.stock,
+    }));
+    await setDoc(doc(db, 'products', p.slug), { ...rest, id: p.id, sizes, rating: 0, reviews: 0 });
   }
   console.log(`products: seeded ${PRODUCTS.length}`);
   for (const c of CATEGORIES) await setDoc(doc(db, 'categories', c.slug), { name: c.name, image: c.image, desc: c.desc });
