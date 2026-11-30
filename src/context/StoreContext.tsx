@@ -5,7 +5,7 @@ import { PRODUCTS, Product } from '@/data/products';
 export type CartItem = { product: Product; size: string; colour: string; qty: number };
 export type Order = { id: string; number: string; date: string; customer: string; phone: string; city: string; items: CartItem[]; total: number; payment: string; status: string; address: string };
 export type Settings = { storeName: string; phone: string; whatsapp: string; email: string; deliveryFee: number; freeAbove: number };
-const DEFAULT_SETTINGS: Settings = { storeName: 'J-Style', phone: '042 111 000 111', whatsapp: '0300 1234567', email: 'hello@jstyle-demo.pk', deliveryFee: 250, freeAbove: 5000 };
+const DEFAULT_SETTINGS: Settings = { storeName: 'MuqeetEcom', phone: '042 111 000 111', whatsapp: '0300 1234567', email: 'hello@muqeetecom.pk', deliveryFee: 250, freeAbove: 5000 };
 type Ctx = {
   products: Product[]; setProducts: (p: Product[]) => void;
   cart: CartItem[]; addToCart: (p: Product, size: string, colour: string, qty?: number) => void;

@@ -83,10 +83,10 @@ export const NAV = [
   { label:'Sale', href:'/collections/sale' },
 ];
 export const STORES = [
-  { city:'Lahore', name:'J-Style Flagship — DHA', address:'Main Boulevard, DHA Phase 5, Lahore', phone:'042 111 000 111' },
-  { city:'Karachi', name:'J-Style — Clifton', address:'Dolmen Mall, Clifton, Karachi', phone:'021 111 000 111' },
-  { city:'Islamabad', name:'J-Style — Centaurus', address:'Centaurus Mall, F-8, Islamabad', phone:'051 111 000 111' },
-  { city:'Faisalabad', name:'J-Style — Kohinoor', address:'Kohinoor One, Jaranwala Road, Faisalabad', phone:'041 111 000 111' },
+  { city:'Lahore', name:'MuqeetEcom Flagship — DHA', address:'Main Boulevard, DHA Phase 5, Lahore', phone:'042 111 000 111' },
+  { city:'Karachi', name:'MuqeetEcom — Clifton', address:'Dolmen Mall, Clifton, Karachi', phone:'021 111 000 111' },
+  { city:'Islamabad', name:'MuqeetEcom — Centaurus', address:'Centaurus Mall, F-8, Islamabad', phone:'051 111 000 111' },
+  { city:'Faisalabad', name:'MuqeetEcom — Kohinoor', address:'Kohinoor One, Jaranwala Road, Faisalabad', phone:'041 111 000 111' },
 ];
 export const formatPKR = (n: number) => 'Rs. ' + n.toLocaleString('en-PK');
 export function getProduct(slug: string) { return PRODUCTS.find(p => p.slug === slug); }

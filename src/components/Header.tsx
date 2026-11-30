@@ -10,7 +10,7 @@ export default function Header(){
     <header className="sticky top-0 z-40 bg-white border-b">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16 gap-3">
         <button className="md:hidden text-2xl" onClick={()=>setMobile(!mobile)} aria-label="menu">☰</button>
-        <Link href="/" className="font-serif text-3xl md:text-4xl font-bold tracking-tight">J<span className="text-gold">-</span>Style<span className="text-[10px] align-top text-gray-400 font-sans font-normal ml-1">DEMO</span></Link>
+        <Link href="/" className="font-serif text-3xl md:text-4xl font-bold tracking-tight">Muqeet<span className="text-gold">Ecom</span></Link>
         <form className="hidden md:flex flex-1 max-w-md mx-6" onSubmit={e=>{e.preventDefault(); router.push(`/search?q=${encodeURIComponent(q)}`);}}>
           <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search kurtas, unstitched, fragrances..." className="flex-1 border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gold" />
           <button className="bg-black text-white px-4 text-sm">Search</button>

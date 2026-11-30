@@ -1,6 +1,6 @@
-# J-Style — Demo Fashion Store (Next.js)
+# MuqeetEcom — Demo Fashion Store (Next.js)
 
-A demo eastern-wear fashion store inspired by the **layout** of junaidjamshed.com — same *type* of menus, sections, product pages, cart and checkout. **Not affiliated with Junaid Jamshed.** No copied logo, trademark, photos or product text. Brand is the placeholder **"J-Style"**, all products are generic sample content, images are Unsplash.
+A demo eastern-wear fashion store inspired by the **layout** of junaidjamshed.com — same *type* of menus, sections, product pages, cart and checkout. **Not affiliated with Junaid Jamshed.** No copied logo, trademark, photos or product text. Brand is the placeholder **"MuqeetEcom"**, all products are generic sample content, images are Unsplash.
 
 ## Tech
 - Next.js 14 (App Router) + TypeScript + Tailwind CSS

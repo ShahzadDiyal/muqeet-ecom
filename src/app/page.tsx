@@ -55,7 +55,7 @@ export default function Home(){
     </section>
     {/* Store locator */}
     <section className="bg-black text-white py-12"><div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">
-      <div><h2 className="font-serif text-3xl">Visit Our Stores</h2><p className="text-gray-300 mt-2 text-sm">Find a J-Style store near you — Lahore, Karachi, Islamabad &amp; Faisalabad.</p><Link href="/pages/store-locator" className="inline-block mt-5 bg-gold text-white px-6 py-3 text-sm font-semibold">Find a Store →</Link></div>
+      <div><h2 className="font-serif text-3xl">Visit Our Stores</h2><p className="text-gray-300 mt-2 text-sm">Find a MuqeetEcom store near you — Lahore, Karachi, Islamabad &amp; Faisalabad.</p><Link href="/pages/store-locator" className="inline-block mt-5 bg-gold text-white px-6 py-3 text-sm font-semibold">Find a Store →</Link></div>
       <div className="grid sm:grid-cols-2 gap-3">{STORES.map(s=>(<div key={s.city} className="border border-gray-700 p-4"><p className="font-semibold">{s.city}</p><p className="text-sm text-gray-300">{s.name}</p><p className="text-xs text-gray-400 mt-1">{s.address}</p></div>))}</div>
     </div></section>
     {/* Trust strip */}

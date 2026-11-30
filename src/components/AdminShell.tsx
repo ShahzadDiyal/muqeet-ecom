@@ -8,7 +8,7 @@ export default function AdminShell({ children, title }: { children: React.ReactN
   if(!ok) return <div className="p-10 text-center">Checking admin login...</div>;
   return (<div className="min-h-screen bg-stone-100 flex">
     <aside className="w-56 bg-black text-white p-4 hidden md:block shrink-0">
-      <Link href="/" className="font-serif text-2xl">J<span className="text-gold">-</span>Style <span className="text-xs text-gray-400">ADMIN</span></Link>
+      <Link href="/" className="font-serif text-2xl">Muqeet<span className="text-gold">Ecom</span> <span className="text-xs text-gray-400">ADMIN</span></Link>
       <nav className="mt-8 space-y-1 text-sm">{LINKS.map(([l,h])=>(<Link key={h} href={h} className={`block px-3 py-2.5 rounded ${path===h?'bg-gold text-white':'hover:bg-gray-800'}`}>{l}</Link>))}</nav>
       <button onClick={()=>{logoutAdmin(); router.push('/admin/login');}} className="mt-8 text-sm text-gray-300 underline">Logout</button>
       <Link href="/" className="block mt-2 text-sm text-gray-300 underline">← View Store</Link>
