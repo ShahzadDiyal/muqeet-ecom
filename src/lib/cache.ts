@@ -15,6 +15,7 @@ const TTL: Record<string, number> = {
   orders: 2 * 60 * 1000,
   users: 2 * 60 * 1000,
   pages: 10 * 60 * 1000,
+  stores: 10 * 60 * 1000,
 };
 
 type Entry<T> = { value: T; at: number };

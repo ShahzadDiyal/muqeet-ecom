@@ -12,6 +12,7 @@ import type { Product, Colour } from '@/data/products';
 
 export type Banner = { title: string; subtitle: string; image: string };
 export type CategoryDoc = { slug: string; name: string; image: string; desc: string };
+export type StoreDoc = { city: string; name: string; address: string; phone: string };
 export type SettingsDoc = {
   storeName: string; phone: string; whatsapp: string; email: string;
   deliveryFee: number; freeAbove: number;
@@ -177,10 +178,24 @@ export async function updateOrderStatus(firestoreId: string, status: string): Pr
 // ---- Pages (info pages: about, shipping, returns, faqs, contact, store-locator) ----
 export async function getPage(slug: string): Promise<{ title: string; body: string } | null> {
   const d = guard(); if (!d) return null;
-  try {
-    const snap = await getDoc(doc(d, 'pages', slug));
-    return snap.exists() ? (snap.data() as { title: string; body: string }) : null;
-  } catch (e) { console.warn('[firestore] getPage failed:', e); return null; }
+  return cachedFetch(`pages:${slug}`, async () => {
+    try {
+      const snap = await getDoc(doc(d, 'pages', slug));
+      return snap.exists() ? (snap.data() as { title: string; body: string }) : null;
+    } catch (e) { console.warn('[firestore] getPage failed:', e); return null; }
+  });
+}
+
+// ---- Stores (live DB only) ----
+export async function getStores(force = false): Promise<StoreDoc[] | null> {
+  const d = guard(); if (!d) return null;
+  return cachedFetch('stores', async () => {
+    try {
+      const snap = await getDocs(collection(d, 'stores'));
+      if (snap.empty) return null;
+      return snap.docs.map((s) => s.data() as StoreDoc);
+    } catch (e) { console.warn('[firestore] getStores failed:', e); return null; }
+  }, force);
 }
 
 // ---- Users & roles ----

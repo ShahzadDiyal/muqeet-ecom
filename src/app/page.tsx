@@ -1,12 +1,12 @@
 
 'use client';
 import Link from 'next/link'; import Image from 'next/image';
-import { CATEGORIES as FALLBACK_CATS, STORES, IMG } from '@/data/products';
+import { IMG } from '@/data/products';
 import ProductCard from '@/components/ProductCard'; import { useStore } from '@/context/StoreContext';
 export default function Home(){
-  const { banners, products, categories, dataLoading } = useStore();
-  // Live Firestore products/categories from context; hardcoded fallback when Firestore is empty/unreachable.
-  const PRODUCTS = products; const CATEGORIES = categories.length ? categories : FALLBACK_CATS;
+  const { banners, products, categories, stores, dataLoading } = useStore();
+  // All content below is live Firestore data from context — no hardcoded fallback.
+  const PRODUCTS = products; const CATEGORIES = categories;
   const trending = PRODUCTS.filter(p=>p.section==='trending');
   const newIn = PRODUCTS.filter(p=>p.section==='new');
   const unstitched = PRODUCTS.filter(p=>p.subCategory==='Unstitched');
@@ -26,6 +26,7 @@ export default function Home(){
     {/* Shop by category */}
     <section className="max-w-7xl mx-auto px-4 py-12">
       {dataLoading && <p className="text-center text-xs text-gray-400">Loading live products from Firebase…</p>}
+      {!dataLoading && PRODUCTS.length === 0 && <p className="text-center text-sm text-gray-500 mt-4">No products in the live database yet.</p>}
       <h2 className="font-serif text-2xl md:text-3xl text-center">Shop By Category</h2><p className="text-center text-gray-500 text-sm mt-1">Find your style — unstitched, ready to wear &amp; more</p>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-8">
         {CATEGORIES.slice(0,6).map(c=>(<Link key={c.slug} href={`/collections/${c.slug}`} className="group"><div className="relative aspect-[3/4] overflow-hidden bg-stone-100"><Image src={c.image} alt={c.name} fill className="object-cover group-hover:scale-105 transition" sizes="20vw" /><div className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-center py-2 text-sm font-medium">{c.name}</div></div></Link>))}
@@ -59,7 +60,7 @@ export default function Home(){
     {/* Store locator */}
     <section className="bg-black text-white py-12"><div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">
       <div><h2 className="font-serif text-3xl">Visit Our Stores</h2><p className="text-gray-300 mt-2 text-sm">Find a MuqeetEcom store near you — Lahore, Karachi, Islamabad &amp; Faisalabad.</p><Link href="/pages/store-locator" className="inline-block mt-5 bg-gold text-white px-6 py-3 text-sm font-semibold">Find a Store →</Link></div>
-      <div className="grid sm:grid-cols-2 gap-3">{STORES.map(s=>(<div key={s.city} className="border border-gray-700 p-4"><p className="font-semibold">{s.city}</p><p className="text-sm text-gray-300">{s.name}</p><p className="text-xs text-gray-400 mt-1">{s.address}</p></div>))}</div>
+      <div className="grid sm:grid-cols-2 gap-3">{stores.map(s=>(<div key={s.city} className="border border-gray-700 p-4"><p className="font-semibold">{s.city}</p><p className="text-sm text-gray-300">{s.name}</p><p className="text-xs text-gray-400 mt-1">{s.address}</p></div>))}</div>
     </div></section>
     {/* Trust strip */}
     <section className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-sm">

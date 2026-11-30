@@ -53,6 +53,7 @@ service cloud.firestore {
     match /banners/{id} { allow read: if true; allow write: if request.auth != null; }
     match /settings/{id} { allow read: if true; allow write: if request.auth != null; }
     match /pages/{id} { allow read: if true; allow write: if request.auth != null; }
+    match /stores/{id} { allow read: if true; allow write: if request.auth != null; }
     match /orders/{id} { allow read: if request.auth != null; allow create: if true; allow update: if request.auth != null; }
     match /customers/{id} { allow read: if request.auth != null; allow write: if request.auth != null; }
     // Users & roles: a user reads/writes only their own doc; only admins
@@ -131,3 +132,10 @@ Repeat visits / navigations reuse the cache instead of a new Firestore read.
 Any admin write (product, category, banner, settings, order) invalidates that
 cache key immediately, so edits show at once. `refreshFromFirestore()` in
 StoreContext can force a fresh load.
+
+## Live DB only
+Shop content — products, categories, banners, settings, stores, pages — is
+read ONLY from Firestore. `src/data/products.ts` is the seed source only
+(`node scripts/seed-firestore.mjs` reads it); no page renders it. If
+Firestore is empty the shop shows empty / "No products in the live database
+yet", never hardcoded products.

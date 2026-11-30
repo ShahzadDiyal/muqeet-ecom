@@ -140,6 +140,8 @@ try {
   console.log('settings: seeded 1 (settings/general)');
   for (const [slug, page] of Object.entries(PAGES)) await setDoc(doc(db, 'pages', slug), page);
   console.log(`pages: seeded ${Object.keys(PAGES).length}`);
+  for (const s of STORES) await setDoc(doc(db, 'stores', s.city.toLowerCase()), s);
+  console.log(`stores: seeded ${STORES.length}`);
 
   // Read-back verification
   const snap = await getDocs(query(collection(db, 'products'), limit(200)));
