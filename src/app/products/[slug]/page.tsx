@@ -35,7 +35,7 @@ export default function ProductPage(){
 
   const sizeOptions = p.sizes.map(getSizeLabel);
   const selSize = size || sizeOptions[0];
-  const selColour = colour || p.colours[0].name;
+  const selColour = colour || p.colours[0]?.name || '';
   // Live price + stock for the SELECTED size (DB per-size price, base price if none).
   const selPrice = getSizePrice(p, selSize);
   const selStock = getSizeStock(p, selSize) ?? p.stock;
@@ -62,8 +62,8 @@ export default function ProductPage(){
   return (<main className="max-w-7xl mx-auto px-4 py-8">
     <p className="text-xs text-gray-500 mb-4">Home / {p.category} / {p.subCategory} / {p.name}</p>
     <div className="grid md:grid-cols-2 gap-8">
-      <div><div className="relative aspect-[3/4] bg-stone-100 overflow-hidden"><Image src={p.images[img]} alt={p.name} fill className="object-cover" priority /></div>
-        <div className="flex gap-2 mt-2 overflow-x-auto">{p.images.map((im,i)=>(<button key={i} onClick={()=>setImg(i)} className={`relative w-20 h-24 border shrink-0 ${img===i?'border-gold':'border-gray-200'}`}><Image src={im} alt="" fill className="object-cover" /></button>))}</div></div>
+      <div><div className="relative aspect-[3/4] bg-stone-100 overflow-hidden">{p.images[img] ? <Image src={p.images[img]} alt={p.name} fill className="object-cover" priority /> : <p className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">No image yet</p>}</div>
+        <div className="flex gap-2 mt-2 overflow-x-auto">{p.images.map((im,i)=>(<button key={i} onClick={()=>setImg(i)} className={`relative w-20 h-24 border shrink-0 ${img===i?'border-brand':'border-gray-200'}`}><Image src={im} alt="" fill className="object-cover" /></button>))}</div></div>
       <div>
         <h1 className="font-serif text-2xl md:text-3xl">{p.name}</h1>
         <p className="text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
@@ -82,16 +82,16 @@ export default function ProductPage(){
           <button disabled={adding || outOfStock} onClick={()=>{setAdding(true); addToCart(pricedProduct, selSize, selColour, qty); setTimeout(()=>setAdding(false), 600);}} className="flex-1 bg-brand text-white py-3 font-semibold disabled:opacity-60 flex items-center justify-center gap-2">{adding ? <><Spinner /> Adding…</> : outOfStock ? 'Out of Stock' : 'Add to Cart'}</button>
           <button onClick={()=>toggleWishlist(p.slug)} className="border px-4 py-3 flex items-center justify-center" aria-label="wishlist"><Heart className="h-5 w-5" fill={wishlist.includes(p.slug) ? 'currentColor' : 'none'} /></button>
         </div>
-        <button disabled={adding || outOfStock} onClick={()=>{setAdding(true); addToCart(pricedProduct, selSize, selColour, qty); setCartOpen(false); router.push('/checkout');}} className="w-full bg-gold text-white py-3 font-semibold mt-3 disabled:opacity-60 flex items-center justify-center gap-2">{adding ? <><Spinner /> Please wait…</> : outOfStock ? 'Out of Stock' : 'Buy Now'}</button>
+        <button disabled={adding || outOfStock} onClick={()=>{setAdding(true); addToCart(pricedProduct, selSize, selColour, qty); setCartOpen(false); router.push('/checkout');}} className="w-full bg-brand text-white py-3 font-semibold mt-3 disabled:opacity-60 flex items-center justify-center gap-2">{adding ? <><Spinner /> Please wait…</> : outOfStock ? 'Out of Stock' : 'Buy Now'}</button>
         <div className="border-t mt-6">
-          {[['desc','Description'],['details','Fabric Details'],['delivery','Delivery & Returns']].map(([k,l])=>(<button key={k} onClick={()=>setTab(k)} className={`py-3 px-3 text-sm font-semibold border-b-2 ${tab===k?'border-gold text-black':'border-transparent text-gray-500'}`}>{l}</button>))}
+          {[['desc','Description'],['details','Fabric Details'],['delivery','Delivery & Returns']].map(([k,l])=>(<button key={k} onClick={()=>setTab(k)} className={`py-3 px-3 text-sm font-semibold border-b-2 ${tab===k?'border-brand text-black':'border-transparent text-gray-500'}`}>{l}</button>))}
           <div className="py-4 text-sm text-gray-700 leading-relaxed">
-            {tab==='desc' && <><p>{p.description}</p><ul className="list-disc pl-5 mt-3 space-y-1">{p.features.map(f=><li key={f}>{f}</li>)}</ul></>}
-            {tab==='details' && <ul className="space-y-2"><li><b>Fabric:</b> {p.fabric}</li><li><b>Length:</b> {p.length}</li><li><b>Width:</b> {p.width}</li><li><b>Season:</b> {p.season}</li><li><b>Category:</b> {p.category} / {p.subCategory}</li></ul>}
+            {tab==='desc' && <>{p.description ? <p>{p.description}</p> : <p className="text-gray-500">No description for this product yet — add one in Admin → Products.</p>}{p.features.length > 0 && <ul className="list-disc pl-5 mt-3 space-y-1">{p.features.map(f=><li key={f}>{f}</li>)}</ul>}</>}
+            {tab==='details' && (<ul className="space-y-2">{p.fabric && <li><b>Fabric:</b> {p.fabric}</li>}{p.length && <li><b>Length:</b> {p.length}</li>}{p.width && <li><b>Width:</b> {p.width}</li>}{p.season && <li><b>Season:</b> {p.season}</li>}<li><b>Category:</b> {p.category} / {p.subCategory}</li>{!p.fabric && !p.length && !p.width && !p.season && <li className="text-gray-500">No fabric details added for this product yet — add them in Admin → Products.</li>}</ul>)}
             {tab==='delivery' && (deliveryLoading ? <TextSkeleton lines={4} /> : <div className="space-y-4">
-              <p>Delivery fee: <b>{formatPKR(settings.deliveryFee)}</b>{settings.freeAbove > 0 ? <> — free shipping on orders over <b>{formatPKR(settings.freeAbove)}</b></> : null}. Cash on Delivery available across Pakistan.</p>
-              {shipPage && <div><h3 className="font-semibold text-black">{shipPage.title}</h3><p className="whitespace-pre-line mt-1">{shipPage.body}</p></div>}
-              {retPage && <div><h3 className="font-semibold text-black">{retPage.title}</h3><p className="whitespace-pre-line mt-1">{retPage.body}</p></div>}
+              {p.shippingInfo ? <div><h3 className="font-semibold text-black">Shipping — this product</h3><p className="whitespace-pre-line mt-1">{p.shippingInfo}</p></div> : <><p>Delivery fee: <b>{formatPKR(settings.deliveryFee)}</b>{settings.freeAbove > 0 ? <> — free shipping on orders over <b>{formatPKR(settings.freeAbove)}</b></> : null}. Cash on Delivery available across Pakistan.</p>
+              {shipPage && <div><h3 className="font-semibold text-black">{shipPage.title}</h3><p className="whitespace-pre-line mt-1">{shipPage.body}</p></div>}</>}
+              {p.returnInfo ? <div><h3 className="font-semibold text-black">Returns — this product</h3><p className="whitespace-pre-line mt-1">{p.returnInfo}</p></div> : retPage && <div><h3 className="font-semibold text-black">{retPage.title}</h3><p className="whitespace-pre-line mt-1">{retPage.body}</p></div>}
               {!shipPage && !retPage && <p className="text-gray-500">Delivery and returns details are not in the database yet.</p>}
             </div>)}
           </div>

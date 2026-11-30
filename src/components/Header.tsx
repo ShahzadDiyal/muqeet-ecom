@@ -14,7 +14,7 @@ export default function Header(){
         <button className="md:hidden p-1" onClick={()=>setMobile(!mobile)} aria-label="menu"><Menu className="h-6 w-6" /></button>
         <Link href="/" className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight whitespace-nowrap">Muqeet<span className="text-gold">Ecom</span></Link>
         <form className="hidden md:flex flex-1 max-w-md mx-6" onSubmit={e=>{e.preventDefault(); router.push(`/search?q=${encodeURIComponent(q)}`);}}>
-          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search kurtas, unstitched, fragrances..." className="flex-1 border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gold" />
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search kurtas, unstitched, fragrances..." className="flex-1 border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand" />
           <button className="bg-brand text-white px-4 text-sm flex items-center gap-1.5"><Search className="h-4 w-4" /> Search</button>
         </form>
         <div className="flex items-center gap-2 sm:gap-4 text-sm">
@@ -27,7 +27,7 @@ export default function Header(){
           </>) : (<>
             <Link href="/account" className="hidden sm:flex items-center gap-1.5"><User className="h-4 w-4" /> Account</Link>
             <Link href="/account" className="hidden lg:block">My Orders</Link>
-            {isAdmin && <Link href="/admin" className="hidden sm:block bg-gold text-white px-3 py-1.5 font-semibold">Admin Dashboard</Link>}
+            {isAdmin && <Link href="/admin" className="hidden sm:block bg-brand text-white px-3 py-1.5 font-semibold">Admin Dashboard</Link>}
           </>)}
           <button onClick={()=>setCartOpen(true)} className="relative cursor-pointer flex items-center gap-1.5" aria-label="cart"><ShoppingCart className="h-5 w-5" /><span className="hidden xs:inline sm:inline">Cart ({cartCount})</span><span className="sm:hidden">({cartCount})</span></button>
         </div>

@@ -12,7 +12,7 @@ export default function AdminDashboard(){
     </div>
     <div className="grid md:grid-cols-2 gap-6 mt-6">
       <div className="bg-white border p-5"><h2 className="font-semibold mb-3">Recent Orders</h2>
-        {orders.length===0 ? <p className="text-sm text-gray-500">No orders yet — place a test order from the storefront checkout.</p> : orders.slice(0,5).map(o=>(<div key={o.id} className="flex justify-between text-sm border-b py-2"><span>{o.number} — {o.customer}</span><span>{formatPKR(o.total)}</span><span className="bg-beige px-2">{o.status}</span></div>))}
+        {orders.length===0 ? <p className="text-sm text-gray-500">No orders yet — place a test order from the storefront checkout.</p> : orders.slice(0,5).map(o=>(<div key={o.id} className="flex justify-between text-sm border-b py-2"><span>{o.number} — {o.customer}</span><span>{formatPKR(o.total)}</span><span className="bg-brandlight px-2">{o.status}</span></div>))}
         <Link href="/admin/orders" className="text-sm underline mt-3 inline-block">View all orders <ArrowRight className="h-4 w-4 inline" /></Link></div>
       <div className="bg-white border p-5"><h2 className="font-semibold mb-3">Low Stock (under 15)</h2>
         {low.length===0 ? <p className="text-sm text-gray-500">All products well stocked.</p> : low.map(p=>(<div key={p.id} className="flex justify-between text-sm border-b py-2"><span>{p.name}</span><span className="text-red-600 font-semibold">{p.stock} left</span></div>))}

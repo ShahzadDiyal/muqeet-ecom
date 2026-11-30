@@ -22,7 +22,7 @@ export default function Home(){
         <p className="tracking-[0.3em] text-xs md:text-sm text-gold font-semibold">WINTER COLLECTION 2026</p>
         <h1 className="font-serif text-3xl sm:text-4xl md:text-6xl mt-3 px-2">{banners[0]?.title || 'Winter Collection 2026'}</h1>
         <p className="mt-3 text-sm md:text-base text-gray-200">{banners[0]?.subtitle || 'Warm fabrics, timeless cuts'}</p>
-        <div className="flex flex-wrap justify-center gap-3 mt-6 px-2"><Link href="/collections/men" className="bg-white text-black px-6 py-3 text-sm font-semibold">Shop Men</Link><Link href="/collections/women" className="bg-gold text-white px-6 py-3 text-sm font-semibold">Shop Women</Link></div>
+        <div className="flex flex-wrap justify-center gap-3 mt-6 px-2"><Link href="/collections/men" className="bg-white text-black px-6 py-3 text-sm font-semibold">Shop Men</Link><Link href="/collections/women" className="bg-brand text-white px-6 py-3 text-sm font-semibold">Shop Women</Link></div>
       </div>
     </section>}
     {/* Shop by category */}
@@ -44,7 +44,7 @@ export default function Home(){
         <Link key={b.t} href={b.href} className="relative h-56 overflow-hidden group block"><Image src={b.img} alt={b.t} fill className="object-cover group-hover:scale-105 transition" sizes="33vw" /><div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white"><span className="font-serif text-2xl">{b.t}</span><span className="text-sm text-gray-200">{b.s}</span><span className="mt-2 bg-white text-black text-xs px-4 py-2 font-semibold">Shop Now</span></div></Link>))}
     </section>
     {/* New In */}
-    <section className="bg-beige py-12"><div className="max-w-7xl mx-auto px-4">
+    <section className="bg-brandlight py-12"><div className="max-w-7xl mx-auto px-4">
       <div className="flex justify-between items-end"><div><h2 className="font-serif text-2xl md:text-3xl">New In</h2><p className="text-gray-500 text-sm">Fresh arrivals — just landed</p></div><Link href="/collections/new-in" className="text-sm underline flex items-center gap-1 shrink-0">View All <ArrowRight className="h-4 w-4" /></Link></div>
       {dataLoading ? <div className="mt-6"><ProductGridSkeleton count={8} /></div> : <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{newIn.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>}
     </div></section>
@@ -60,7 +60,7 @@ export default function Home(){
     </section>
     {/* Store locator */}
     <section className="bg-brand text-white py-12"><div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">
-      <div><h2 className="font-serif text-3xl">Visit Our Stores</h2><p className="text-gray-300 mt-2 text-sm">Find a MuqeetEcom store near you — Lahore, Karachi, Islamabad &amp; Faisalabad.</p><Link href="/pages/store-locator" className="inline-flex items-center gap-1.5 mt-5 bg-gold text-white px-6 py-3 text-sm font-semibold">Find a Store <ArrowRight className="h-4 w-4" /></Link></div>
+      <div><h2 className="font-serif text-3xl">Visit Our Stores</h2><p className="text-gray-300 mt-2 text-sm">Find a MuqeetEcom store near you — Lahore, Karachi, Islamabad &amp; Faisalabad.</p><Link href="/pages/store-locator" className="inline-flex items-center gap-1.5 mt-5 bg-brand text-white px-6 py-3 text-sm font-semibold">Find a Store <ArrowRight className="h-4 w-4" /></Link></div>
       <div className="grid sm:grid-cols-2 gap-3">{stores.map(s=>(<div key={s.city} className="border border-gray-700 p-4"><p className="font-semibold">{s.city}</p><p className="text-sm text-gray-300">{s.name}</p><p className="text-xs text-gray-400 mt-1">{s.address}</p></div>))}</div>
     </div></section>
     {/* Trust strip */}

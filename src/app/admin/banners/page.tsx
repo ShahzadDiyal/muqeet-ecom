@@ -10,6 +10,6 @@ export default function AdminBanners(){
       <input value={b.subtitle} onChange={e=>{const n=[...list]; n[i]={...n[i],subtitle:e.target.value}; setList(n);}} placeholder="Subtitle" className="border px-3 py-2" />
       <input value={b.image} onChange={e=>{const n=[...list]; n[i]={...n[i],image:e.target.value}; setList(n);}} placeholder="Image URL" className="border px-3 py-2" />
     </div>))}
-    <button onClick={()=>{setBanners(list); alert('Banners saved.');}} className="bg-gold text-white px-6 py-2.5 font-semibold">Save Banners</button>
+    <button onClick={()=>{setBanners(list); alert('Banners saved.');}} className="bg-brand text-white px-6 py-2.5 font-semibold">Save Banners</button>
   </AdminShell>);
 }

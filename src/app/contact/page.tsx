@@ -42,9 +42,9 @@ export default function ContactPage() {
         {dataLoading ? (
           <><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></>
         ) : (<>
-          <a href={`tel:${settings.phone}`} className="border p-5 block hover:border-gold"><Phone className="h-6 w-6" /><p className="font-semibold mt-2">Call Us</p><p className="text-sm text-gray-600 mt-1">{settings.phone}</p></a>
-          <a href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="border p-5 block hover:border-gold"><MessageCircle className="h-6 w-6" /><p className="font-semibold mt-2">WhatsApp</p><p className="text-sm text-gray-600 mt-1">{settings.whatsapp}</p></a>
-          <a href={`mailto:${settings.email}`} className="border p-5 block hover:border-gold"><Mail className="h-6 w-6" /><p className="font-semibold mt-2">Email</p><p className="text-sm text-gray-600 mt-1 break-words">{settings.email}</p></a>
+          <a href={`tel:${settings.phone}`} className="border p-5 block hover:border-brand"><Phone className="h-6 w-6" /><p className="font-semibold mt-2">Call Us</p><p className="text-sm text-gray-600 mt-1">{settings.phone}</p></a>
+          <a href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="border p-5 block hover:border-brand"><MessageCircle className="h-6 w-6" /><p className="font-semibold mt-2">WhatsApp</p><p className="text-sm text-gray-600 mt-1">{settings.whatsapp}</p></a>
+          <a href={`mailto:${settings.email}`} className="border p-5 block hover:border-brand"><Mail className="h-6 w-6" /><p className="font-semibold mt-2">Email</p><p className="text-sm text-gray-600 mt-1 break-words">{settings.email}</p></a>
           <div className="border p-5"><MapPin className="h-6 w-6" /><p className="font-semibold mt-2">Visit a Store</p><p className="text-sm text-gray-600 mt-1">{stores[0] ? `${stores[0].name}, ${stores[0].address}, ${stores[0].city}` : 'See our stores below'}</p></div>
         </>)}
       </div>

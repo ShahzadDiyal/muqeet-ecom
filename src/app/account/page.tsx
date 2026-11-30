@@ -50,11 +50,11 @@ function AccountInner() {
     <div className="flex flex-wrap justify-between gap-3 items-start">
       <div><h1 className="font-serif text-3xl">Welcome, {currentUser.name}</h1>
         <p className="text-sm text-gray-500 mt-1">{currentUser.email}</p>
-        <p className="mt-2"><span className={`text-xs px-2 py-1 font-semibold ${isAdmin ? 'bg-gold text-white' : 'bg-stone-200'}`}>{isAdmin ? 'ADMIN' : 'CUSTOMER'}</span></p></div>
+        <p className="mt-2"><span className={`text-xs px-2 py-1 font-semibold ${isAdmin ? 'bg-brand text-white' : 'bg-stone-200'}`}>{isAdmin ? 'ADMIN' : 'CUSTOMER'}</span></p></div>
       <button onClick={() => void signOutUser()} className="border px-4 py-2 text-sm">Sign Out</button>
     </div>
 
-    {isAdmin && <div className="border border-gold bg-beige p-5 mt-6 flex flex-wrap justify-between gap-3 items-center">
+    {isAdmin && <div className="border border-brand bg-brandlight p-5 mt-6 flex flex-wrap justify-between gap-3 items-center">
       <div><h2 className="font-semibold">Admin Dashboard</h2><p className="text-sm text-gray-600">Manage products, orders, users and settings.</p></div>
       <Link href="/admin" className="bg-brand text-white px-5 py-2.5 text-sm font-semibold">Open Admin Dashboard <ArrowRight className="h-4 w-4 inline" /></Link>
     </div>}
@@ -63,7 +63,7 @@ function AccountInner() {
     <div className="border p-4 text-sm space-y-1"><p><b>Name:</b> {currentUser.name}</p><p><b>Email:</b> {currentUser.email}</p><p><b>Role:</b> {userRole || 'customer'}</p></div>
 
     <h2 className="font-semibold mt-8 mb-3">My Orders ({orders.length})</h2>
-    {orders.length === 0 ? <p className="text-gray-500">You have no orders yet.</p> : <div className="space-y-3">{orders.map((o) => (<div key={o.id} className="border p-4 flex flex-wrap justify-between gap-2 text-sm"><span><b>{o.number}</b> — {new Date(o.date).toLocaleDateString()}</span><span>{o.items.length} item(s)</span><span className="font-semibold">{formatPKR(o.total)}</span><span className="bg-beige px-2 py-0.5">{o.status}</span><span>{o.payment}</span></div>))}</div>}
+    {orders.length === 0 ? <p className="text-gray-500">You have no orders yet.</p> : <div className="space-y-3">{orders.map((o) => (<div key={o.id} className="border p-4 flex flex-wrap justify-between gap-2 text-sm"><span><b>{o.number}</b> — {new Date(o.date).toLocaleDateString()}</span><span>{o.items.length} item(s)</span><span className="font-semibold">{formatPKR(o.total)}</span><span className="bg-brandlight px-2 py-0.5">{o.status}</span><span>{o.payment}</span></div>))}</div>}
 
     <h2 className="font-semibold mt-8 mb-3">My Wishlist ({wishProducts.length})</h2>
     {wishProducts.length === 0 ? <p className="text-gray-500">Your wishlist is empty. <Link href="/collections/new-in" className="underline">Browse new arrivals <ArrowRight className="h-4 w-4 inline" /></Link></p>

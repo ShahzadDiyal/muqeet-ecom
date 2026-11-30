@@ -16,14 +16,14 @@ export default function AdminShell({ children, title }: { children: React.ReactN
   },[router, admin, currentUser, authLoading, firebaseOn]);
   if(!ok) return <div className="p-10 max-w-3xl mx-auto"><Skeleton className="h-8 w-1/3 mb-6" /><TextSkeleton lines={5} /></div>;
   return (<div className="min-h-screen bg-stone-100 flex">
-    <aside className="w-56 bg-black text-white p-4 hidden md:block shrink-0">
+    <aside className="w-56 bg-branddark text-white p-4 hidden md:block shrink-0">
       <Link href="/" className="font-serif text-2xl">Muqeet<span className="text-gold">Ecom</span> <span className="text-xs text-gray-400">ADMIN</span></Link>
       <div className="mt-4 text-xs">
-        <span className="bg-gold text-white px-2 py-0.5 font-semibold">ADMIN</span>
+        <span className="bg-brand text-white px-2 py-0.5 font-semibold">ADMIN</span>
         {currentUser && <p className="text-gray-300 mt-2 break-all">{currentUser.email}</p>}
         {userRole && <p className="text-gray-400">Role: {userRole}</p>}
       </div>
-      <nav className="mt-6 space-y-1 text-sm">{LINKS.map(([l,h])=>(<Link key={h} href={h} className={`block px-3 py-2.5 rounded ${path===h?'bg-gold text-white':'hover:bg-gray-800'}`}>{l}</Link>))}</nav>
+      <nav className="mt-6 space-y-1 text-sm">{LINKS.map(([l,h])=>(<Link key={h} href={h} className={`block px-3 py-2.5 rounded ${path===h?'bg-brand text-white':'hover:bg-white/10'}`}>{l}</Link>))}</nav>
       <button onClick={()=>{logoutAdmin(); router.push('/admin/login');}} className="mt-8 text-sm text-gray-300 underline">Logout</button>
       <Link href="/" className="mt-2 text-sm text-gray-300 underline flex items-center gap-1"><ArrowLeft className="h-4 w-4" /> View Store</Link>
     </aside>

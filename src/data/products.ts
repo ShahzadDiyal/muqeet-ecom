@@ -9,6 +9,7 @@ export type Product = {
   price: number; compareAt?: number; badge?: string; rating: number; reviews: number;
   colours: Colour[]; sizes: (string | SizeOption)[]; fabric: string; length: string; width: string; season: string;
   description: string; features: string[]; images: string[]; stock: number; section: string;
+  shippingInfo?: string; returnInfo?: string; // per-product override; empty = use the standard store text
 };
 export function getSizeLabel(s: string | SizeOption): string { return typeof s === 'string' ? s : s.label; }
 export function getSizePrice(product: Product, label: string): number {
