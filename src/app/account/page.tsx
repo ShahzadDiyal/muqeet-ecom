@@ -1,7 +1,7 @@
 'use client';
 import { ArrowRight } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react'; import { useSearchParams } from 'next/navigation'; import Link from 'next/link';
-import { useStore } from '@/context/StoreContext'; import { formatPKR } from '@/data/products';
+import { useStore } from '@/context/StoreContext'; import { formatPKR } from '@/data/products'; import { Skeleton, TextSkeleton } from '@/components/Skeleton'; import Spinner from '@/components/Spinner';
 
 type Address = { label: string; address: string; city: string };
 
@@ -25,7 +25,7 @@ function AccountInner() {
     if (error) setErr(error);
   };
 
-  if (authLoading) return <main className="max-w-md mx-auto px-4 py-14 text-center">Loading your account…</main>;
+  if (authLoading) return <main className="max-w-md mx-auto px-4 py-14"><Skeleton className="h-8 w-1/2 mx-auto" /><div className="border p-6 mt-6"><TextSkeleton lines={4} /><Skeleton className="h-11 w-full mt-4" /></div></main>;
 
   // Guest — sign in / sign up (Firebase Auth; new accounts get role 'customer').
   if (!currentUser) return (<main className="max-w-md mx-auto px-4 py-14"><h1 className="font-serif text-3xl text-center">My Account</h1>
@@ -37,7 +37,7 @@ function AccountInner() {
       <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="Email" className="w-full border px-3 py-2.5 text-sm" required />
       <input value={pass} onChange={e => setPass(e.target.value)} type="password" placeholder="Password (min 6 characters)" className="w-full border px-3 py-2.5 text-sm" required minLength={6} />
       {err && <p className="text-red-600 text-sm">{err}</p>}
-      <button disabled={busy} className="w-full bg-black text-white py-3 font-semibold disabled:opacity-50">{busy ? 'Please wait…' : mode === 'signup' ? 'Create Account' : 'Sign In'}</button>
+      <button disabled={busy} className="w-full bg-black text-white py-3 font-semibold disabled:opacity-50 flex items-center justify-center gap-2">{busy ? <><Spinner /> Please wait…</> : mode === 'signup' ? 'Create Account' : 'Sign In'}</button>
       <p className="text-sm text-center">{mode === 'signup' ? 'Already have an account? ' : "Don't have an account? "}
         <button type="button" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')} className="underline font-semibold">{mode === 'signup' ? 'Sign In' : 'Sign Up'}</button></p>
       <p className="text-xs text-gray-500 text-center">New accounts are created with the <b>customer</b> role. Admin is assigned only by an existing admin.</p>
@@ -79,4 +79,4 @@ function AccountInner() {
     </form>
   </main>);
 }
-export default function Account() { return <Suspense fallback={<div className="p-10 text-center">Loading…</div>}><AccountInner /></Suspense>; }
+export default function Account() { return <Suspense fallback={<main className="max-w-md mx-auto px-4 py-14"><Skeleton className="h-8 w-1/2 mx-auto" /><div className="mt-6"><TextSkeleton lines={4} /></div></main>}><AccountInner /></Suspense>; }

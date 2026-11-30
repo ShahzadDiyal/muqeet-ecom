@@ -2,6 +2,7 @@
 'use client';
 import Link from 'next/link'; import Image from 'next/image';
 import { Truck, Banknote, RotateCcw, ShieldCheck, ArrowRight } from 'lucide-react';
+import { HeroSkeleton, CategorySkeleton, ProductGridSkeleton } from '@/components/Skeleton';
 import { IMG } from '@/data/products';
 import ProductCard from '@/components/ProductCard'; import { useStore } from '@/context/StoreContext';
 export default function Home(){
@@ -15,7 +16,7 @@ export default function Home(){
   const kurtas = PRODUCTS.filter(p=>p.subCategory==='Kurtas');
   return (<main>
     {/* Hero */}
-    <section className="relative h-[360px] sm:h-[420px] md:h-[540px]">
+    {dataLoading ? <HeroSkeleton /> : <section className="relative h-[360px] sm:h-[420px] md:h-[540px]">
       <Image src={banners[0]?.image || IMG.store} alt="Winter Collection 2026" fill className="object-cover" priority />
       <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center text-white text-center px-4">
         <p className="tracking-[0.3em] text-xs md:text-sm text-gold font-semibold">WINTER COLLECTION 2026</p>
@@ -23,20 +24,19 @@ export default function Home(){
         <p className="mt-3 text-sm md:text-base text-gray-200">{banners[0]?.subtitle || 'Warm fabrics, timeless cuts'}</p>
         <div className="flex flex-wrap justify-center gap-3 mt-6 px-2"><Link href="/collections/men" className="bg-white text-black px-6 py-3 text-sm font-semibold">Shop Men</Link><Link href="/collections/women" className="bg-gold text-white px-6 py-3 text-sm font-semibold">Shop Women</Link></div>
       </div>
-    </section>
+    </section>}
     {/* Shop by category */}
     <section className="max-w-7xl mx-auto px-4 py-12">
-      {dataLoading && <p className="text-center text-xs text-gray-400">Loading live products from Firebase…</p>}
       {!dataLoading && PRODUCTS.length === 0 && <p className="text-center text-sm text-gray-500 mt-4">No products in the live database yet.</p>}
       <h2 className="font-serif text-2xl md:text-3xl text-center">Shop By Category</h2><p className="text-center text-gray-500 text-sm mt-1">Find your style — unstitched, ready to wear &amp; more</p>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mt-8">
+      {dataLoading ? <div className="mt-8"><CategorySkeleton /></div> : <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mt-8">
         {CATEGORIES.slice(0,6).map(c=>(<Link key={c.slug} href={`/collections/${c.slug}`} className="group"><div className="relative aspect-[3/4] overflow-hidden bg-stone-100"><Image src={c.image} alt={c.name} fill className="object-cover group-hover:scale-105 transition" sizes="20vw" /><div className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-center py-2 text-sm font-medium">{c.name}</div></div></Link>))}
-      </div>
+      </div>}
     </section>
     {/* Trending */}
     <section className="max-w-7xl mx-auto px-4 pb-12">
       <div className="flex justify-between items-end"><div><h2 className="font-serif text-2xl md:text-3xl">Trending Now</h2><p className="text-gray-500 text-sm">Most loved this week</p></div><Link href="/collections/new-in" className="text-sm underline flex items-center gap-1 shrink-0">View All <ArrowRight className="h-4 w-4" /></Link></div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{trending.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>
+      {dataLoading ? <div className="mt-6"><ProductGridSkeleton count={8} /></div> : <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{trending.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>}
     </section>
     {/* Promo banners */}
     <section className="max-w-7xl mx-auto px-4 pb-12 grid md:grid-cols-3 gap-4">
@@ -46,17 +46,17 @@ export default function Home(){
     {/* New In */}
     <section className="bg-beige py-12"><div className="max-w-7xl mx-auto px-4">
       <div className="flex justify-between items-end"><div><h2 className="font-serif text-2xl md:text-3xl">New In</h2><p className="text-gray-500 text-sm">Fresh arrivals — just landed</p></div><Link href="/collections/new-in" className="text-sm underline flex items-center gap-1 shrink-0">View All <ArrowRight className="h-4 w-4" /></Link></div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{newIn.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>
+      {dataLoading ? <div className="mt-6"><ProductGridSkeleton count={8} /></div> : <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{newIn.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>}
     </div></section>
     {/* Unstitched */}
     <section className="max-w-7xl mx-auto px-4 py-12">
       <div className="flex justify-between items-end"><div><h2 className="font-serif text-2xl md:text-3xl">Unstitched Collection</h2><p className="text-gray-500 text-sm">2Pc &amp; 3Pc — stitch it your way</p></div><Link href="/collections/men?sub=Unstitched" className="text-sm underline flex items-center gap-1 shrink-0">View All <ArrowRight className="h-4 w-4" /></Link></div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{unstitched.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>
+      {dataLoading ? <div className="mt-6"><ProductGridSkeleton count={8} /></div> : <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6 mt-6">{unstitched.slice(0,8).map(p=><ProductCard key={p.id} p={p} />)}</div>}
     </section>
     {/* Trending fits / kurtas + accessories */}
     <section className="max-w-7xl mx-auto px-4 pb-12 grid md:grid-cols-2 gap-8">
-      <div><h2 className="font-serif text-2xl mb-4">Trending Fits — Kurtas</h2><div className="grid grid-cols-2 gap-2 sm:gap-4">{kurtas.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div></div>
-      <div><h2 className="font-serif text-2xl mb-4">Accessories &amp; Bags</h2><div className="grid grid-cols-2 gap-2 sm:gap-4">{accessories.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div></div>
+      <div><h2 className="font-serif text-2xl mb-4">Trending Fits — Kurtas</h2>{dataLoading ? <ProductGridSkeleton count={4} /> : <div className="grid grid-cols-2 gap-2 sm:gap-4">{kurtas.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div>}</div>
+      <div><h2 className="font-serif text-2xl mb-4">Accessories &amp; Bags</h2>{dataLoading ? <ProductGridSkeleton count={4} /> : <div className="grid grid-cols-2 gap-2 sm:gap-4">{accessories.slice(0,4).map(p=><ProductCard key={p.id} p={p} />)}</div>}</div>
     </section>
     {/* Store locator */}
     <section className="bg-black text-white py-12"><div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">

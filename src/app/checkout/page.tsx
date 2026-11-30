@@ -2,6 +2,7 @@
 'use client';
 import { useRouter } from 'next/navigation'; import { useState } from 'react'; import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import Spinner from '@/components/Spinner';
 import { useStore } from '@/context/StoreContext'; import { formatPKR } from '@/data/products';
 const PAYMENTS = [
   { id:'COD', label:'Cash on Delivery (COD)', desc:'Pay in cash when your order arrives.' },
@@ -14,13 +15,14 @@ export default function Checkout(){
   const { cart, cartTotal, settings, placeOrder } = useStore(); const router = useRouter();
   const [step,setStep]=useState(1);
   const [f,setF]=useState({name:'',email:'',phone:'',address:'',city:'Lahore',notes:''});
-  const [pay,setPay]=useState('COD'); const [tid,setTid]=useState('');
+  const [pay,setPay]=useState('COD'); const [tid,setTid]=useState(''); const [placing,setPlacing]=useState(false);
   const shipping = cartTotal>=settings.freeAbove||cartTotal===0?0:settings.deliveryFee;
   const total = cartTotal+shipping;
   if(cart.length===0) return <main className="max-w-3xl mx-auto px-4 py-20 text-center"><h1 className="font-serif text-3xl">Nothing to checkout</h1><Link href="/collections/new-in" className="inline-block mt-5 bg-black text-white px-6 py-3">Shop Now</Link></main>;
   const valid1 = f.name && f.phone.length>=10 && f.address && f.city;
   const submit = () => {
     if(pay!=='COD' && pay!=='Card' && !tid){ alert('Please enter your Transaction ID for '+pay); return; }
+    setPlacing(true);
     const o = placeOrder({ customer:f.name, phone:f.phone, city:f.city, address:f.address, items:cart, total, payment: pay + (tid?` (TID: ${tid})`:'' ) });
     router.push(`/order-success?order=${o.number}`);
   };
@@ -50,7 +52,7 @@ export default function Checkout(){
         <p className="text-sm"><b>{f.name}</b> — {f.phone}<br/>{f.address}, {f.city}<br/>Payment: {pay}{tid?` (TID: ${tid})`:''}</p>
         {cart.map(it=>(<div key={it.product.slug+it.size} className="flex justify-between text-sm border-b py-2"><span>{it.product.name} × {it.qty} ({it.colour}/{it.size})</span><span>{formatPKR(it.product.price*it.qty)}</span></div>))}
         <p className="text-sm text-gray-500">Delivery in 3–5 working days. We will call to confirm your order.</p>
-        <div className="flex flex-wrap gap-3"><button onClick={()=>setStep(2)} className="border px-5 py-3 flex items-center gap-1.5"><ArrowLeft className="h-4 w-4" /> Back</button><button onClick={submit} className="bg-gold text-white px-6 py-3 font-semibold">Place Order — {formatPKR(total)}</button></div>
+        <div className="flex flex-wrap gap-3"><button onClick={()=>setStep(2)} className="border px-5 py-3 flex items-center gap-1.5"><ArrowLeft className="h-4 w-4" /> Back</button><button disabled={placing} onClick={submit} className="bg-gold text-white px-6 py-3 font-semibold disabled:opacity-60 flex items-center gap-2">{placing ? <><Spinner /> Placing order…</> : <>Place Order — {formatPKR(total)}</>}</button></div>
       </div>}
     </div>
     <div className="border p-5 h-fit md:sticky md:top-32"><h2 className="font-serif text-xl mb-4">Order Summary</h2>

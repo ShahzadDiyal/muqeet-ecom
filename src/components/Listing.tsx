@@ -1,8 +1,9 @@
 
 'use client';
 import { useMemo, useState } from 'react'; import { useSearchParams } from 'next/navigation';
-import { Product, formatPKR } from '@/data/products'; import ProductCard from './ProductCard';
+import { Product, formatPKR } from '@/data/products'; import ProductCard from './ProductCard'; import { ProductGridSkeleton } from './Skeleton'; import { useStore } from '@/context/StoreContext';
 export default function Listing({ products, title, subtitle }: { products: Product[]; title: string; subtitle?: string }) {
+  const { dataLoading } = useStore();
   const sp = useSearchParams(); const sub = sp.get('sub') || '';
   const [cat,setCat]=useState('All'); const [fabric,setFabric]=useState('All'); const [maxPrice,setMaxPrice]=useState(22000);
   const [sort,setSort]=useState('featured'); const [subF,setSubF]=useState(sub);
@@ -28,7 +29,7 @@ export default function Listing({ products, title, subtitle }: { products: Produ
       </aside>
       <div>
         <div className="flex justify-end mb-4"><label className="text-sm mr-2">Sort:</label><select value={sort} onChange={e=>setSort(e.target.value)} className="border px-2 py-2 text-sm"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="new">Newest</option></select></div>
-        {filtered.length===0 ? <p className="text-gray-500 py-10 text-center">No products match these filters.</p> : <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 md:gap-6">{filtered.map(p=><ProductCard key={p.id} p={p} />)}</div>}
+        {dataLoading && products.length===0 ? <ProductGridSkeleton count={6} /> : filtered.length===0 ? <p className="text-gray-500 py-10 text-center">No products match these filters.</p> : <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 md:gap-6">{filtered.map(p=><ProductCard key={p.id} p={p} />)}</div>}
       </div>
     </div>
   </div>);

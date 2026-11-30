@@ -2,12 +2,15 @@
 'use client';
 import { useParams, useRouter } from 'next/navigation'; import Image from 'next/image'; import { useState } from 'react';
 import { Star, Heart, Minus, Plus } from 'lucide-react';
+import { Skeleton, TextSkeleton } from '@/components/Skeleton'; import Spinner from '@/components/Spinner';
 import { formatPKR } from '@/data/products'; import ProductCard from '@/components/ProductCard'; import { useStore } from '@/context/StoreContext';
 export default function ProductPage(){
   const { slug } = useParams() as { slug: string }; const router = useRouter();
-  const { products, addToCart, toggleWishlist, wishlist, setCartOpen } = useStore();
+  const { products, addToCart, toggleWishlist, wishlist, setCartOpen, dataLoading } = useStore();
+  const [adding, setAdding] = useState(false);
   const p = products.find(x=>x.slug===slug);
   const [img,setImg]=useState(0); const [size,setSize]=useState(''); const [colour,setColour]=useState(''); const [qty,setQty]=useState(1); const [tab,setTab]=useState('desc');
+  if(!p && dataLoading) return <main className="max-w-7xl mx-auto px-4 py-8 grid md:grid-cols-2 gap-8"><Skeleton className="aspect-[3/4] w-full" /><div><Skeleton className="h-8 w-3/4" /><div className="mt-4"><TextSkeleton lines={4} /></div><Skeleton className="h-11 w-full mt-6" /><Skeleton className="h-11 w-full mt-3" /></div></main>;
   if(!p) return <main className="max-w-7xl mx-auto px-4 py-20 text-center"><h1 className="font-serif text-3xl">Product not found</h1><p className="text-gray-500 mt-2">This product may have been removed.</p></main>;
   const selSize = size || p.sizes[0]; const selColour = colour || p.colours[0].name;
   const related = products.filter(x=>x.category===p.category && x.slug!==p.slug).slice(0,4);
@@ -25,10 +28,10 @@ export default function ProductPage(){
         <div className="mt-5"><p className="text-sm font-semibold mb-2">Size: {selSize}</p><div className="flex flex-wrap gap-2">{p.sizes.map(s=>(<button key={s} onClick={()=>setSize(s)} className={`border px-4 py-2 text-sm ${selSize===s?'bg-black text-white':'hover:border-black'}`}>{s}</button>))}</div></div>
         <div className="flex flex-wrap items-center gap-3 mt-6">
           <div className="flex border"><button onClick={()=>setQty(Math.max(1,qty-1))} className="px-3 py-2 flex items-center" aria-label="Decrease quantity"><Minus className="h-4 w-4" /></button><span className="px-3 py-2">{qty}</span><button onClick={()=>setQty(qty+1)} className="px-3 py-2 flex items-center" aria-label="Increase quantity"><Plus className="h-4 w-4" /></button></div>
-          <button onClick={()=>addToCart(p, selSize, selColour, qty)} className="flex-1 bg-black text-white py-3 font-semibold">Add to Cart</button>
+          <button disabled={adding} onClick={()=>{setAdding(true); addToCart(p, selSize, selColour, qty); setTimeout(()=>setAdding(false), 600);}} className="flex-1 bg-black text-white py-3 font-semibold disabled:opacity-60 flex items-center justify-center gap-2">{adding ? <><Spinner /> Adding…</> : 'Add to Cart'}</button>
           <button onClick={()=>toggleWishlist(p.slug)} className="border px-4 py-3 flex items-center justify-center" aria-label="wishlist"><Heart className="h-5 w-5" fill={wishlist.includes(p.slug) ? 'currentColor' : 'none'} /></button>
         </div>
-        <button onClick={()=>{addToCart(p, selSize, selColour, qty); setCartOpen(false); router.push('/checkout');}} className="w-full bg-gold text-white py-3 font-semibold mt-3">Buy Now</button>
+        <button disabled={adding} onClick={()=>{setAdding(true); addToCart(p, selSize, selColour, qty); setCartOpen(false); router.push('/checkout');}} className="w-full bg-gold text-white py-3 font-semibold mt-3 disabled:opacity-60 flex items-center justify-center gap-2">{adding ? <><Spinner /> Please wait…</> : 'Buy Now'}</button>
         <div className="border-t mt-6">
           {[['desc','Description'],['details','Fabric Details'],['delivery','Delivery & Returns']].map(([k,l])=>(<button key={k} onClick={()=>setTab(k)} className={`py-3 px-3 text-sm font-semibold border-b-2 ${tab===k?'border-gold text-black':'border-transparent text-gray-500'}`}>{l}</button>))}
           <div className="py-4 text-sm text-gray-700 leading-relaxed">

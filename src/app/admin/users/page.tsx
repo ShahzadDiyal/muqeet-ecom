@@ -1,4 +1,5 @@
 'use client';
+import { TableSkeleton } from '@/components/Skeleton';
 import { useEffect, useState } from 'react'; import AdminShell from '@/components/AdminShell';
 import { getAllUsers, setUserRole, type UserDoc, type UserRole } from '@/lib/firestore';
 import { useStore } from '@/context/StoreContext';
@@ -19,7 +20,7 @@ export default function AdminUsers() {
   };
   return (<AdminShell title="Users & Roles">
     <p className="text-sm text-gray-500 mb-4">Users from Firestore (<code>users</code> collection). New sign-ups are <b>customers</b> by default. Only an admin can promote someone to admin — never from the sign-up form.</p>
-    {loading ? <p className="p-5 text-gray-500 bg-white border">Loading users…</p>
+    {loading ? <TableSkeleton rows={5} cols={4} />
       : users.length === 0 ? <div className="bg-white border p-6 text-gray-500 text-sm">No users yet. Users appear here after they sign up, or after you create them in Firebase Console → Authentication.</div>
       : <div className="bg-white border overflow-x-auto"><table className="w-full text-sm min-w-[600px]"><thead><tr className="bg-stone-100 text-left"><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Role</th><th className="p-3">Joined</th><th className="p-3">Change Role</th></tr></thead>
         <tbody>{users.map((u) => (<tr key={u.uid} className="border-t"><td className="p-3 font-medium">{u.name}</td><td className="p-3">{u.email}</td>

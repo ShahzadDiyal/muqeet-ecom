@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link'; import { useRouter, usePathname } from 'next/navigation'; import { useEffect, useState } from 'react'; import { ArrowLeft } from 'lucide-react'; import { useStore } from '@/context/StoreContext';
+import Link from 'next/link'; import { useRouter, usePathname } from 'next/navigation'; import { useEffect, useState } from 'react'; import { ArrowLeft } from 'lucide-react'; import { Skeleton, TextSkeleton } from '@/components/Skeleton'; import { useStore } from '@/context/StoreContext';
 const LINKS = [['Dashboard','/admin'],['Products','/admin/products'],['Orders','/admin/orders'],['Categories','/admin/categories'],['Banners','/admin/banners'],['Customers','/admin/customers'],['Users','/admin/users'],['Settings','/admin/settings']];
 // Admin protection: only role 'admin' may use /admin/*.
 // - Guests are redirected to /admin/login.
@@ -14,7 +14,7 @@ export default function AdminShell({ children, title }: { children: React.ReactN
     else if (!firebaseOn && localStorage.getItem('js_admin') === '1') setOk(true);
     else router.push('/admin/login');
   },[router, admin, currentUser, authLoading, firebaseOn]);
-  if(!ok) return <div className="p-10 text-center">Checking admin access…</div>;
+  if(!ok) return <div className="p-10 max-w-3xl mx-auto"><Skeleton className="h-8 w-1/3 mb-6" /><TextSkeleton lines={5} /></div>;
   return (<div className="min-h-screen bg-stone-100 flex">
     <aside className="w-56 bg-black text-white p-4 hidden md:block shrink-0">
       <Link href="/" className="font-serif text-2xl">Muqeet<span className="text-gold">Ecom</span> <span className="text-xs text-gray-400">ADMIN</span></Link>

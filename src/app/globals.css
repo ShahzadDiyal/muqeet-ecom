@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 :root{--gold:#b9975b;--gold-dark:#9a7d45}
-body{color:#111;background:#fff;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{color:#111;background:#fff;font-family:var(--font-poppins),'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+.font-serif{font-family:var(--font-poppins),'Poppins',ui-sans-serif,system-ui,sans-serif !important}
 .font-serif-d{font-family:Georgia,'Times New Roman',serif}
 .no-scrollbar::-webkit-scrollbar{display:none}
 .no-scrollbar{scrollbar-width:none}
@@ -12,3 +13,7 @@ html, body { overflow-x: clip; }
 img, video, svg { max-width: 100%; }
 input, select, textarea, button { max-width: 100%; }
 table { border-collapse: collapse; }
+
+/* Shimmer skeleton loader */
+.skeleton { border-radius: 6px; background: linear-gradient(90deg, #ececec 25%, #f7f7f7 50%, #ececec 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s infinite linear; }
+@keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
